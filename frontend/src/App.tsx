@@ -78,10 +78,6 @@ export default function App() {
     }
   }
 
-  function showWorkflow() {
-    document.getElementById('limits')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
     <div className="app-shell">
       <AppHeader
@@ -94,7 +90,7 @@ export default function App() {
         onSignOut={exitDemo}
       />
 
-      {screen === 'landing' && <LandingPage sceneCount={scenes.length} scenes={scenes} health={health} onEnter={() => setScreen('access')} onMethod={showWorkflow} />}
+      {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} />}
       {screen === 'access' && <DemoAccessPage onContinue={enterDemo} onBack={() => setScreen('landing')} />}
       {screen === 'workspace' && <>
         {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}

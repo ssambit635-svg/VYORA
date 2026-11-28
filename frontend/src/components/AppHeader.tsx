@@ -42,7 +42,6 @@ export function AppHeader({ signedIn, access = false, activePage, onNavigate, on
               ><Icon size={15} /><span>{label}</span></button>)}
             </nav>
             <div className="header-actions">
-              <span className="local-session"><i /> Local demo</span>
               <div className="profile-control">
                 <span className="profile-avatar" aria-hidden="true">DA</span>
                 <span className="profile-label"><strong>Demo analyst</strong><small>Local session</small></span>
@@ -58,7 +57,7 @@ export function AppHeader({ signedIn, access = false, activePage, onNavigate, on
         ) : (
           <>
             <nav className="public-nav" aria-label="Main navigation">
-              <a className="landing-nav-active" href="#home">Home</a><a href="#scene-library">Scenes</a><a href="#workflow">Workflow</a><a href="#limits">Method</a>
+              <a className="landing-nav-active" href="#home">Home</a><a href="#earth-model">Earth</a><a href="#satellite-exhibit">GOES 3D</a>
             </nav>
             <button className="header-enter" onClick={onEnter}>Enter workspace <ArrowRight size={15} /></button>
           </>

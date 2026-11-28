@@ -2742,3 +2742,30 @@ body { background:#050505; }
  .ops-pie { width:118px; height:118px; }
  .ops-cue-donut-item .ops-donut-wrap { width:98px; height:98px; }
 }
+
+/* Replace the lower editorial stack with a quiet full-width GOES model exhibit. */
+.journey-method-link { display:inline-flex; align-items:center; gap:7px; border:0; background:transparent; color:#c0c0c0; font-size:11px; text-decoration:none; }
+.journey-method-link:hover { color:#fff; }
+.satellite-exhibit { position:relative; padding:20px 4% 32px; background:#050505; border-top:1px solid #1d1d1d; }
+.satellite-exhibit-stage { position:relative; width:min(1500px,100%); height:clamp(450px,64vw,780px); min-height:450px; margin:0 auto; overflow:hidden; background:radial-gradient(ellipse at 51% 52%,#101010 0,#080808 45%,#050505 76%); }
+.satellite-exhibit-stage>.interactive-satellite { position:absolute; inset:0; }
+.satellite-exhibit .satellite-model-caption { display:none; }
+.satellite-exhibit-orbit { position:absolute; z-index:0; border:1px solid rgba(255,255,255,.09); border-radius:50%; pointer-events:none; }
+.satellite-exhibit-orbit-a { inset:20% 10%; transform:rotate(-15deg); }
+.satellite-exhibit-orbit-b { inset:10% 18%; transform:rotate(24deg); border-color:rgba(255,255,255,.045); }
+.satellite-exhibit-index { position:absolute; z-index:5; right:34px; bottom:26px; display:flex; align-items:center; gap:13px; color:#ddd; font:8px ui-monospace,monospace; letter-spacing:.17em; pointer-events:none; }
+.satellite-exhibit-index span { color:#818181; }
+.satellite-exhibit-index i { width:34px; height:1px; background:#777; }
+.satellite-exhibit-index strong { font-weight:500; }
+.satellite-exhibit-note { position:absolute; z-index:5; left:30px; top:25px; color:#777; font:7px ui-monospace,monospace; letter-spacing:.12em; pointer-events:none; }
+.satellite-exhibit .satellite-view-controls { left:30px; bottom:20px; }
+.satellite-exhibit-loading { position:absolute; inset:0; display:grid; place-items:center; color:#888; font:9px ui-monospace,monospace; }
+@media(max-width:760px) {
+ .satellite-exhibit { padding:10px 3% 20px; }
+ .satellite-exhibit-stage { height:72vw; min-height:390px; }
+ .satellite-exhibit-note { top:17px; left:16px; font-size:6px; }
+ .satellite-exhibit-index { right:16px; bottom:18px; gap:8px; font-size:6px; }
+ .satellite-exhibit-index i { width:18px; }
+ .satellite-exhibit .satellite-view-controls { left:16px; bottom:14px; }
+}
+@media(max-width:480px) { .satellite-exhibit-stage { min-height:330px; } }

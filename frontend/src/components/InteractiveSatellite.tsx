@@ -80,18 +80,23 @@ export function InteractiveSatellite() {
     }
     const observer = new ResizeObserver(resize)
     observer.observe(wrapper)
+    let inView = false
+    const visibilityObserver = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting })
+    visibilityObserver.observe(wrapper)
     resize()
     let frame = 0
     let previous = 0
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const render = (time: number) => {
       frame = requestAnimationFrame(render)
-      if (time - previous < 1000 / 40) return
+      if (!inView || time - previous < 1000 / 40) return
       const delta = previous ? Math.min(50, time - previous) / 1000 : .025
       previous = time
       const state = controlsRef.current
       if (model) {
-        const idleTurn = state.dragging ? 0 : Math.sin(time * .00018) * .018
-        model.rotation.set(state.pitch, state.yaw + idleTurn, .12)
+        const autoTurn = reduceMotion ? 0 : time * .000032
+        const gentlePitch = reduceMotion ? 0 : Math.sin(time * .00012) * .012
+        model.rotation.set(state.pitch + gentlePitch, state.yaw + autoTurn, .12 + gentlePitch * .5)
       }
       camera.position.z = THREE.MathUtils.damp(camera.position.z, state.zoom, 4, delta)
       camera.lookAt(0, 0, 0)
@@ -104,6 +109,7 @@ export function InteractiveSatellite() {
       cancelAnimationFrame(frame)
       wrapper.removeEventListener('wheel', handleWheel)
       observer.disconnect()
+      visibilityObserver.disconnect()
       scene.traverse((item) => {
         if (item instanceof THREE.Mesh) {
           item.geometry.dispose()
