@@ -10,6 +10,47 @@ interface Props {
   onNavigate: (page: Page) => void
 }
 
+type DonutSlice = { value: number; label: string; tone: 'dark' | 'mid' | 'light' }
+
+function PieChart({ slices, ariaLabel }: { slices: DonutSlice[]; ariaLabel: string }) {
+  let startAngle = -Math.PI / 2
+  return <svg className="ops-pie" viewBox="0 0 100 100" role="img" aria-label={ariaLabel}>
+    {slices.map((slice, index) => {
+      const value = Math.max(0, Math.min(100, slice.value))
+      const angle = Math.PI * 2 * value / 100
+      const endAngle = startAngle + angle
+      const startX = 50 + 42 * Math.cos(startAngle)
+      const startY = 50 + 42 * Math.sin(startAngle)
+      const endX = 50 + 42 * Math.cos(endAngle)
+      const endY = 50 + 42 * Math.sin(endAngle)
+      const path = value >= 99.99 ? '' : `M 50 50 L ${startX} ${startY} A 42 42 0 ${angle > Math.PI ? 1 : 0} 1 ${endX} ${endY} Z`
+      startAngle = endAngle
+      return value >= 99.99
+        ? <circle key={`${slice.label}-${index}`} className={`ops-pie-slice tone-${slice.tone}`} cx="50" cy="50" r="42" />
+        : value > 0 ? <path key={`${slice.label}-${index}`} className={`ops-pie-slice tone-${slice.tone}`} d={path} /> : null
+    })}
+  </svg>
+}
+
+function DonutChart({ slices, centerValue, centerLabel, ariaLabel }: { slices: DonutSlice[]; centerValue: string; centerLabel: string; ariaLabel: string }) {
+  const radius = 39
+  const circumference = 2 * Math.PI * radius
+  let offset = 0
+  return <div className="ops-donut-wrap">
+    <svg className="ops-donut" viewBox="0 0 100 100" role="img" aria-label={ariaLabel}>
+      <circle className="ops-donut-track" cx="50" cy="50" r={radius} />
+      {slices.map((slice, index) => {
+        const value = Math.max(0, Math.min(100, slice.value))
+        const length = circumference * value / 100
+        const dashOffset = -offset
+        offset += length
+        return <circle key={`${slice.label}-${index}`} className={`ops-donut-segment tone-${slice.tone}`} cx="50" cy="50" r={radius} strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={dashOffset} />
+      })}
+    </svg>
+    <span className="ops-donut-center"><strong>{centerValue}</strong><small>{centerLabel}</small></span>
+  </div>
+}
+
 export function OverviewPage({ health, result, onNavigate }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
   const modelState = health?.is_ai_inference ? 'Checkpoint inference' : health ? 'Development rules' : 'API unavailable'
@@ -19,7 +60,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
     <main className="workspace-page overview-page" id="overview" ref={earthStageRef}>
       <div className="ops-heading">
         <div><span className="section-kicker">VYORA / OPERATIONS OVERVIEW</span><h1>Earth observation, <em>in context.</em></h1><p>Explore the 3D scene, inspect measured image statistics and review session state.</p></div>
-        <div className="ops-heading-actions"><span className="local-session"><i /> LOCAL DEMO SESSION</span><button className="button-primary compact-button" onClick={() => onNavigate('analyse')}><Radar size={15} /> Start an analysis <ArrowRight size={14} /></button></div>
+        <div className="ops-heading-actions"><button className="button-primary compact-button" onClick={() => onNavigate('analyse')}><Radar size={15} /> Start an analysis <ArrowRight size={14} /></button></div>
       </div>
 
       <section className="ops-console-grid" aria-label="Interactive Earth and session controls">
@@ -74,14 +115,49 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
       <section className="ops-statistics" aria-label="Measured image statistics">
         <div className="ops-statistics-heading"><div><span className="card-eyebrow">MEASURED FROM THIS RUN</span><h2>Image statistics</h2></div><span className="ops-statistics-method">Output-map summaries · not real-world certainty</span></div>
         {result ? <div className="ops-statistics-grid">
-          <article className="ops-stat-card">
-            <div className="ops-stat-title"><div><span className="stat-micro-label">OUTPUT PIXELS</span><h3>Consistency-map bands</h3></div><span className={`ops-level-tag level-${result.confidence_summary.level}`}>{result.confidence_summary.level.toUpperCase()} MEAN</span></div>
-            <p className="ops-stat-description">Share of output pixels within each displayed consistency range. These are not probabilities of correctness.</p>
-            <div className="ops-band-stack" role="img" aria-label={`Low ${result.confidence_summary.low_pct} percent, medium ${result.confidence_summary.medium_pct} percent, high ${result.confidence_summary.high_pct} percent`}>
-              <i style={{ width: `${result.confidence_summary.low_pct}%` }} /><i style={{ width: `${result.confidence_summary.medium_pct}%` }} /><i style={{ width: `${result.confidence_summary.high_pct}%` }} />
+          <article className="ops-stat-card ops-distribution-card">
+            <div className="ops-stat-title"><div><span className="stat-micro-label">OUTPUT PIXELS</span><h3>Consistency-map bands</h3></div></div>
+            <p className="ops-stat-description">Pixel share by displayed consistency range—not probability of correctness.</p>
+            <div className="ops-distribution-layout">
+              <PieChart
+                slices={[
+                  { label: 'Low', value: result.confidence_summary.low_pct, tone: 'dark' },
+                  { label: 'Medium', value: result.confidence_summary.medium_pct, tone: 'mid' },
+                  { label: 'High', value: result.confidence_summary.high_pct, tone: 'light' },
+                ]}
+                ariaLabel={`Output pixel bands: low ${result.confidence_summary.low_pct.toFixed(1)} percent, medium ${result.confidence_summary.medium_pct.toFixed(1)} percent, high ${result.confidence_summary.high_pct.toFixed(1)} percent`}
+              />
+              <div className="ops-donut-legend">
+                <span><i className="tone-dark" />LOW <b>{result.confidence_summary.low_pct.toFixed(1)}%</b><small>&lt; 45%</small></span>
+                <span><i className="tone-mid" />MID <b>{result.confidence_summary.medium_pct.toFixed(1)}%</b><small>45–70%</small></span>
+                <span><i className="tone-light" />HIGH <b>{result.confidence_summary.high_pct.toFixed(1)}%</b><small>≥ 70%</small></span>
+              </div>
             </div>
-            <div className="ops-band-legend"><span><i /> LOW <small>&lt; 45%</small><b>{result.confidence_summary.low_pct.toFixed(1)}%</b></span><span><i /> MID <small>45–70%</small><b>{result.confidence_summary.medium_pct.toFixed(1)}%</b></span><span><i /> HIGH <small>≥ 70%</small><b>{result.confidence_summary.high_pct.toFixed(1)}%</b></span></div>
             <small className="ops-stat-note">{result.confidence_summary.method_note}</small>
+          </article>
+          <article className="ops-stat-card ops-cue-card">
+            <div className="ops-stat-title"><div><span className="stat-micro-label">RUN DIAGNOSTICS</span><h3>Measured cues</h3></div></div>
+            <p className="ops-stat-description">Independent image/model summaries. Neither is an accuracy estimate.</p>
+            <div className="ops-cue-donuts">
+              <div className="ops-cue-donut-item">
+                <DonutChart
+                  slices={[{ label: 'Mean consistency cue', value: result.confidence_summary.mean * 100, tone: 'light' }, { label: 'Remaining scale', value: 100 - result.confidence_summary.mean * 100, tone: 'dark' }]}
+                  centerValue={`${(result.confidence_summary.mean * 100).toFixed(1)}%`}
+                  centerLabel="MEAN CUE"
+                  ariaLabel={`Mean consistency cue ${(result.confidence_summary.mean * 100).toFixed(1)} percent; not calibrated confidence`}
+                />
+                <strong>Mean consistency</strong><small>Not calibrated confidence</small>
+              </div>
+              <div className="ops-cue-donut-item">
+                <DonutChart
+                  slices={[{ label: 'Edge agreement proxy', value: result.metrics.input_output_edge_agreement_proxy * 100, tone: 'light' }, { label: 'Remaining scale', value: 100 - result.metrics.input_output_edge_agreement_proxy * 100, tone: 'dark' }]}
+                  centerValue={`${(result.metrics.input_output_edge_agreement_proxy * 100).toFixed(1)}%`}
+                  centerLabel="EDGE PROXY"
+                  ariaLabel={`Input-output edge agreement proxy ${(result.metrics.input_output_edge_agreement_proxy * 100).toFixed(1)} percent; not accuracy`}
+                />
+                <strong>Structure proxy</strong><small>Edge agreement, not accuracy</small>
+              </div>
+            </div>
           </article>
           <article className="ops-stat-card ops-histogram-card">
             <div className="ops-stat-title"><div><span className="stat-micro-label">NORMALIZED INPUT</span><h3>Channel distributions</h3></div><span className="ops-count">16 BINS</span></div>
