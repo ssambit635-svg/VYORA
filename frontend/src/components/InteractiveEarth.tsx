@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import * as THREE from 'three'
@@ -9,6 +9,7 @@ const INITIAL_YAW = -0.28
 const INITIAL_PITCH = -0.08
 interface Props {
   scrollStageRef: RefObject<HTMLElement>
+  enableScrollZoom?: boolean
 }
 
 type GlobeInteraction = { yaw: number; pitch: number; dragging: boolean; lastX: number; lastY: number }
@@ -17,7 +18,7 @@ function makeFallbackSatellite(accent: string) {
   const group = new THREE.Group()
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(.14, .17, .14),
-    new THREE.MeshStandardMaterial({ color: '#d4d9e6', metalness: .68, roughness: .36 }),
+    new THREE.MeshStandardMaterial({ color: '#d9d9d9', metalness: .68, roughness: .36 }),
   )
   group.add(body)
   const panelMaterial = new THREE.MeshStandardMaterial({ color: accent, metalness: .42, roughness: .42, emissive: accent, emissiveIntensity: .08 })
@@ -28,7 +29,7 @@ function makeFallbackSatellite(accent: string) {
   }
   const antenna = new THREE.Mesh(
     new THREE.ConeGeometry(.052, .1, 8),
-    new THREE.MeshStandardMaterial({ color: '#f2eee3', metalness: .7, roughness: .3 }),
+    new THREE.MeshStandardMaterial({ color: '#eeeeee', metalness: .7, roughness: .3 }),
   )
   antenna.rotation.z = Math.PI
   antenna.position.y = -.12
@@ -36,9 +37,10 @@ function makeFallbackSatellite(accent: string) {
   return group
 }
 
-export function InteractiveEarth({ scrollStageRef }: Props) {
+export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const zoomTargetRef = useRef(6.05)
   const interactionRef = useRef<GlobeInteraction>({ yaw: INITIAL_YAW, pitch: INITIAL_PITCH, dragging: false, lastX: 0, lastY: 0 })
 
   useEffect(() => {
@@ -62,12 +64,19 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(34, 1, .1, 80)
     camera.position.set(0, .02, 6.05)
-    const ambient = new THREE.HemisphereLight('#dfe8ff', '#10131c', 1.05)
+    zoomTargetRef.current = 6.05
+    const handleWheel = (event: WheelEvent) => {
+      if (!enableScrollZoom) return
+      event.preventDefault()
+      zoomTargetRef.current = THREE.MathUtils.clamp(zoomTargetRef.current + event.deltaY * .0045, 3.6, 8.5)
+    }
+    if (enableScrollZoom) wrapper.addEventListener('wheel', handleWheel, { passive: false })
+    const ambient = new THREE.HemisphereLight('#e8e8e8', '#131313', 1.05)
     scene.add(ambient)
-    const sun = new THREE.DirectionalLight('#fff4df', 2.6)
+    const sun = new THREE.DirectionalLight('#f5f5f5', 2.6)
     sun.position.set(-4.4, 2.7, 5.2)
     scene.add(sun)
-    const rim = new THREE.DirectionalLight('#9b82e7', 1.15)
+    const rim = new THREE.DirectionalLight('#878787', .72)
     rim.position.set(3.5, -1.5, -4.2)
     scene.add(rim)
 
@@ -86,7 +95,7 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
 
     const earth = new THREE.Mesh(
       sphereGeometry,
-      new THREE.MeshStandardMaterial({ color: '#b5bdd0', roughness: .94, metalness: 0, emissive: '#17111f', emissiveIntensity: .12 }),
+      new THREE.MeshStandardMaterial({ color: '#bdbdbd', roughness: .94, metalness: 0, emissive: '#131313', emissiveIntensity: .12 }),
     )
     earth.rotation.y = Math.PI * .78
     earthRoot.add(earth)
@@ -96,7 +105,7 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
       configureTexture(dayTexture)
       const material = earth.material as THREE.MeshStandardMaterial
       material.map = dayTexture
-      material.color.set('#dce3f2')
+      material.color.set('#e3e3e3')
       material.needsUpdate = true
     })
     textureLoader.load('/assets/earth-night.webp', (nightTexture) => {
@@ -104,14 +113,14 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
       configureTexture(nightTexture)
       const material = earth.material as THREE.MeshStandardMaterial
       material.emissiveMap = nightTexture
-      material.emissive.set('#c18b4b')
-      material.emissiveIntensity = .42
+      material.emissive.set('#929292')
+      material.emissiveIntensity = .28
       material.needsUpdate = true
     })
 
     const clouds = new THREE.Mesh(
       new THREE.SphereGeometry(earthRadius * 1.008, 96, 64),
-      new THREE.MeshStandardMaterial({ color: '#e8eaf2', transparent: true, opacity: .19, depthWrite: false, roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: '#eaeaea', transparent: true, opacity: .19, depthWrite: false, roughness: 1 }),
     )
     earthRoot.add(clouds)
     textureLoader.load('/assets/earth-clouds.webp', (cloudTexture) => {
@@ -129,9 +138,9 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
         transparent: true,
         side: THREE.BackSide,
         depthWrite: false,
-        uniforms: { glowColor: { value: new THREE.Color('#8d84e8') } },
+        uniforms: { glowColor: { value: new THREE.Color('#8d8d8d') } },
         vertexShader: `varying vec3 vNormal; varying vec3 vViewPosition; void main(){ vec4 mvPosition=modelViewMatrix*vec4(position,1.0); vNormal=normalize(normalMatrix*normal); vViewPosition=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition; }`,
-        fragmentShader: `uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vViewPosition; void main(){ float rim=pow(1.0-max(dot(normalize(vNormal),normalize(vViewPosition)),0.0),2.5); gl_FragColor=vec4(glowColor, rim*.16); }`,
+        fragmentShader: `uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vViewPosition; void main(){ float rim=pow(1.0-max(dot(normalize(vNormal),normalize(vViewPosition)),0.0),2.5); gl_FragColor=vec4(glowColor, rim*.1); }`,
       }),
     )
     earthRoot.add(atmosphere)
@@ -185,8 +194,8 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
         // The hand-built fallback remains visible if the optional NASA GLB cannot load.
       })
     }
-    addOrbit(1.94, new THREE.Euler(.65, .06, -.28), '#b5a5e8', .48, .4, '/assets/nasa-goes.glb', '#a78bfa')
-    addOrbit(2.12, new THREE.Euler(-.82, .24, .42), '#91aacd', .28, 2.5, '/assets/nasa-landsat8.glb', '#77b5c9')
+    addOrbit(1.94, new THREE.Euler(.65, .06, -.28), '#adadad', .48, .4, '/assets/nasa-goes.glb', '#999999')
+    addOrbit(2.12, new THREE.Euler(-.82, .24, .42), '#a7a7a7', .28, 2.5, '/assets/nasa-landsat8.glb', '#a9a9a9')
 
     const resize = () => {
       const { width, height } = wrapper.getBoundingClientRect()
@@ -207,7 +216,7 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const measureScroll = () => {
       const stage = scrollStageRef.current
-      if (!stage || reduceMotion) { targetScrollProgress = 0; return }
+      if (!stage || reduceMotion || enableScrollZoom) { targetScrollProgress = 0; return }
       const rect = stage.getBoundingClientRect()
       const headerHeight = document.querySelector('.landing-header')?.getBoundingClientRect().height ?? 0
       targetScrollProgress = THREE.MathUtils.clamp((headerHeight - rect.top) / Math.max(1, window.innerHeight * .68), 0, 1)
@@ -231,7 +240,7 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
       clouds.rotation.y = earthRoot.rotation.y + (reduceMotion ? 0 : time * .0000025)
       satelliteAnchors[0].rotation.y = time * .000055 + scrollProgress * 2.4
       satelliteAnchors[1].rotation.y = -time * .00004 - scrollProgress * 1.8
-      const zoom = 6.05 - Math.sin(scrollProgress * Math.PI) * .3 - scrollProgress * .14
+      const zoom = enableScrollZoom ? zoomTargetRef.current : 6.05 - Math.sin(scrollProgress * Math.PI) * .3 - scrollProgress * .14
       camera.position.z = THREE.MathUtils.damp(camera.position.z, zoom, 3.4, delta / 1000)
       camera.position.y = THREE.MathUtils.damp(camera.position.y, .02 + scrollProgress * .1, 3, delta / 1000)
       camera.lookAt(0, 0, 0)
@@ -244,6 +253,7 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', measureScroll)
       window.removeEventListener('resize', measureScroll)
+      if (enableScrollZoom) wrapper.removeEventListener('wheel', handleWheel)
       resizeObserver.disconnect()
       visibilityObserver.disconnect()
       scene.traverse((item) => {
@@ -256,11 +266,15 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
       textures.forEach((texture) => texture.dispose())
       renderer.dispose()
     }
-  }, [scrollStageRef])
+  }, [scrollStageRef, enableScrollZoom])
 
   const reset = useCallback(() => {
     interactionRef.current.yaw = INITIAL_YAW
     interactionRef.current.pitch = INITIAL_PITCH
+    zoomTargetRef.current = 6.05
+  }, [])
+  const changeZoom = useCallback((amount: number) => {
+    zoomTargetRef.current = THREE.MathUtils.clamp(zoomTargetRef.current + amount, 3.6, 8.5)
   }, [])
 
   return (
@@ -268,7 +282,7 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
       <canvas
         ref={canvasRef}
         className="interactive-earth-canvas"
-        aria-label="Three-dimensional Earth with NASA GOES and Landsat spacecraft models on illustrative, not-to-scale orbits. Drag to rotate; press arrow keys to rotate or Home to reset. Scrolling the landing page moves the camera."
+        aria-label={`Three-dimensional Earth with NASA GOES and Landsat spacecraft models on illustrative, not-to-scale orbits. Drag to rotate; press arrow keys to rotate or Home to reset.${enableScrollZoom ? ' Scroll over the globe to zoom.' : ' Scrolling the page moves the camera.'}`}
         role="img"
         tabIndex={0}
         onPointerDown={(event) => {
@@ -295,8 +309,9 @@ export function InteractiveEarth({ scrollStageRef }: Props) {
           if (event.key === 'Home') { event.preventDefault(); reset() }
         }}
       />
-      <button className="globe-reset" onClick={reset} aria-label="Reset Earth orientation" title="Reset Earth orientation"><RotateCcw size={14} /></button>
-      <span className="globe-drag-hint">DRAG TO ROTATE <i /> SCROLL TO EXPLORE</span>
+      {enableScrollZoom && <div className="globe-zoom-controls" aria-label="Earth zoom controls"><button onClick={() => changeZoom(-.55)} aria-label="Zoom in" title="Zoom in"><ZoomIn size={15} /></button><button onClick={() => changeZoom(.55)} aria-label="Zoom out" title="Zoom out"><ZoomOut size={15} /></button></div>}
+      <button className="globe-reset" onClick={reset} aria-label="Reset Earth view" title="Reset Earth view"><RotateCcw size={14} /></button>
+      <span className="globe-drag-hint">DRAG TO ROTATE <i /> {enableScrollZoom ? 'SCROLL TO ZOOM' : 'SCROLL TO EXPLORE'}</span>
       <div className="earth-spacecraft-tags" aria-hidden="true"><span>GOES</span><span>LANDSAT 8</span></div>
     </div>
   )
