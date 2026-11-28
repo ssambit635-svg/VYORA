@@ -84,7 +84,7 @@ export function LandingPage({ health, onEnter }: Props) {
         </div>
       </section>
 
-      <section className="satellite-exhibit" aria-label="GOES spacecraft 3D model">
+      <section className="satellite-exhibit" id="satellite-exhibit" aria-label="GOES spacecraft 3D model">
         <div className="satellite-exhibit-stage">
           <div className="satellite-exhibit-orbit satellite-exhibit-orbit-a" aria-hidden="true" />
           <div className="satellite-exhibit-orbit satellite-exhibit-orbit-b" aria-hidden="true" />
@@ -92,7 +92,7 @@ export function LandingPage({ health, onEnter }: Props) {
             <InteractiveSatellite />
           </Suspense>
           <div className="satellite-exhibit-index"><span>OBJECT / 01</span><i /><strong>GOES SPACECRAFT</strong></div>
-          <span className="satellite-exhibit-note">DRAG TO ROTATE · SCROLL TO ZOOM · NOT TO SCALE</span>
+          <span className="satellite-exhibit-note">INTERACTIVE 3D MODEL · NO LIVE TELEMETRY · NOT TO SCALE</span>
         </div>
       </section>
       <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} />

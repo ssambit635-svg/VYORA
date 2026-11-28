@@ -31,16 +31,17 @@ export function SiteFooter({ runnerLabel, workspace = false, onNavigate }: Props
             <button onClick={() => onNavigate?.('scenes')}><BookOpen size={14} /> Scenes</button>
             <button onClick={() => onNavigate?.('method')}><BookOpen size={14} /> Method & limits</button>
           </> : <>
-            <a href="#workflow">Workflow</a>
-            <a href="#scene-library">Example scenes</a>
-            <a href="#limits">Scope & limitations</a>
+            <a href="#earth-model">Interactive Earth</a>
+            <a href="#satellite-exhibit">GOES spacecraft</a>
           </>}
         </nav>
 
         <div className="footer-references">
           <h2>External Earth references</h2>
-          <a href={NASA_EYES_URL} target="_blank" rel="noreferrer">NASA Eyes · 3D satellite tracker <ArrowUpRight size={14} /></a>
-          <p>Official external view of Earth-observing satellites; not connected to Vyora runs.</p>
+          {workspace && <>
+            <a href={NASA_EYES_URL} target="_blank" rel="noreferrer">NASA Eyes · 3D satellite tracker <ArrowUpRight size={14} /></a>
+            <p>Official external view of Earth-observing satellites; not connected to Vyora runs.</p>
+          </>}
           <a href={GOES_LOOP_URL} target="_blank" rel="noreferrer">GOES full-disk animation · NOAA <ArrowUpRight size={14} /></a>
           <p>Real satellite imagery loop. Opens outside this local app.</p>
         </div>

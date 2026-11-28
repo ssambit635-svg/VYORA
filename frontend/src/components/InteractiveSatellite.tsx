@@ -80,13 +80,16 @@ export function InteractiveSatellite() {
     }
     const observer = new ResizeObserver(resize)
     observer.observe(wrapper)
+    let inView = false
+    const visibilityObserver = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting })
+    visibilityObserver.observe(wrapper)
     resize()
     let frame = 0
     let previous = 0
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const render = (time: number) => {
       frame = requestAnimationFrame(render)
-      if (time - previous < 1000 / 40) return
+      if (!inView || time - previous < 1000 / 40) return
       const delta = previous ? Math.min(50, time - previous) / 1000 : .025
       previous = time
       const state = controlsRef.current
@@ -106,6 +109,7 @@ export function InteractiveSatellite() {
       cancelAnimationFrame(frame)
       wrapper.removeEventListener('wheel', handleWheel)
       observer.disconnect()
+      visibilityObserver.disconnect()
       scene.traverse((item) => {
         if (item instanceof THREE.Mesh) {
           item.geometry.dispose()
