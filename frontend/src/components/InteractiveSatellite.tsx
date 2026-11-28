@@ -83,6 +83,7 @@ export function InteractiveSatellite() {
     resize()
     let frame = 0
     let previous = 0
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const render = (time: number) => {
       frame = requestAnimationFrame(render)
       if (time - previous < 1000 / 40) return
@@ -90,8 +91,9 @@ export function InteractiveSatellite() {
       previous = time
       const state = controlsRef.current
       if (model) {
-        const idleTurn = state.dragging ? 0 : Math.sin(time * .00018) * .018
-        model.rotation.set(state.pitch, state.yaw + idleTurn, .12)
+        const autoTurn = reduceMotion ? 0 : time * .000032
+        const gentlePitch = reduceMotion ? 0 : Math.sin(time * .00012) * .012
+        model.rotation.set(state.pitch + gentlePitch, state.yaw + autoTurn, .12 + gentlePitch * .5)
       }
       camera.position.z = THREE.MathUtils.damp(camera.position.z, state.zoom, 4, delta)
       camera.lookAt(0, 0, 0)
