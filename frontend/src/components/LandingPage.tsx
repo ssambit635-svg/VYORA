@@ -17,40 +17,20 @@ interface Props {
 }
 
 export function LandingPage({ health, onEnter }: Props) {
-  const journeyRef = useRef<HTMLElement>(null)
   const earthStageRef = useRef<HTMLElement>(null)
   const [earthReady, setEarthReady] = useState(false)
 
   useEffect(() => {
-    const updateDepth = () => {
-      const stage = journeyRef.current
-      if (stage) {
-        const rect = stage.getBoundingClientRect()
-        const headerHeight = document.querySelector('.landing-header')?.getBoundingClientRect().height ?? 0
-        const travel = Math.max(1, rect.height - window.innerHeight + headerHeight)
-        const progress = Math.max(0, Math.min(1, (headerHeight - rect.top) / travel))
-        stage.style.setProperty('--satellite-shift', `${-window.innerWidth * .11 * progress}px`)
-      }
-    }
-    updateDepth()
-    window.addEventListener('scroll', updateDepth, { passive: true })
-    window.addEventListener('resize', updateDepth)
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target) }
-      })
-    }, { threshold: .25 })
-    document.querySelectorAll('.manifesto-copy.reveal-lines').forEach((element) => revealObserver.observe(element))
     const earthObserver = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setEarthReady(true); earthObserver.disconnect() }
     }, { rootMargin: '240px' })
     if (earthStageRef.current) earthObserver.observe(earthStageRef.current)
-    return () => { window.removeEventListener('scroll', updateDepth); window.removeEventListener('resize', updateDepth); revealObserver.disconnect(); earthObserver.disconnect() }
+    return () => earthObserver.disconnect()
   }, [])
 
   return (
     <main className="public-page cinematic-landing" id="home">
-      <section className="landing-journey" ref={journeyRef} aria-label="Earth observation for careful interpretation">
+      <section className="landing-journey" aria-label="Earth observation for careful interpretation">
         <div className="journey-sticky">
           <div className="journey-gridlines" aria-hidden="true" />
           <div className="journey-copy reveal-lines">
@@ -61,15 +41,7 @@ export function LandingPage({ health, onEnter }: Props) {
               <button className="button-primary" onClick={onEnter}>Explore the workspace <ArrowRight size={16} /></button>
               <a className="journey-method-link" href="#earth-model">Explore Earth <ArrowDown size={14} /></a>
             </div>
-            <div className="journey-footnote"><span>01 / 04</span><i /> LOCAL-FIRST IMAGE REVIEW</div>
-          </div>
-          <div className="journey-satellite-wrap" aria-label="NASA GOES spacecraft 3D model">
-            <div className="satellite-rule satellite-rule-one" aria-hidden="true" />
-            <div className="satellite-rule satellite-rule-two" aria-hidden="true" />
-            <Suspense fallback={<div className="satellite-loading">Loading spacecraft model…</div>}>
-              <InteractiveSatellite />
-            </Suspense>
-            <span className="satellite-index">OBJECT / 01 <i /> GOES SPACECRAFT</span>
+            <div className="journey-footnote"><span>01 / 03</span><i /> LOCAL-FIRST IMAGE REVIEW</div>
           </div>
           <div className="journey-scroll-indicator"><span>SCROLL TO EXPLORE</span><i /></div>
           <div className="journey-vignette" aria-hidden="true" />
