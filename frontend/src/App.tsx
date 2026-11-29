@@ -11,15 +11,17 @@ import { ResultWorkspace } from './components/ResultWorkspace'
 import { SceneLibraryPage } from './components/SceneLibraryPage'
 import { SiteFooter } from './components/SiteFooter'
 import type { SiteTheme } from './components/SiteFooter'
+import { StatusPage } from './components/StatusPage'
 import { UploadDropzone } from './components/UploadDropzone'
 import type { DemoScene, Health, InferenceResult } from './types'
 
 type WorkspacePage = 'overview' | 'analyse' | 'scenes' | 'method'
-type Screen = 'landing' | 'access' | 'workspace'
+type Screen = 'landing' | 'access' | 'workspace' | 'status'
 const SESSION_KEY = 'vyora-local-demo-session'
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(() => sessionStorage.getItem(SESSION_KEY) === 'active' ? 'workspace' : 'landing')
+  const [screen, setScreen] = useState<Screen>(() => window.location.hash === '#status' ? 'status' : sessionStorage.getItem(SESSION_KEY) === 'active' ? 'workspace' : 'landing')
+  const [statusReturnScreen, setStatusReturnScreen] = useState<'landing' | 'workspace'>('landing')
   const [theme, setTheme] = useState<SiteTheme>(() => localStorage.getItem('vyora-theme') === 'light' ? 'light' : 'dark')
   const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark')
   const [page, setPage] = useState<WorkspacePage>('overview')
@@ -33,6 +35,35 @@ export default function App() {
   const resultsRef = useRef<HTMLDivElement>(null)
   const pngPrototype = health?.input_representation.startsWith('grayscale_') ?? false
 
+  function openStatus() {
+    if (screen !== 'status') setStatusReturnScreen(screen === 'workspace' ? 'workspace' : 'landing')
+    window.history.pushState({ vyoraScreen: 'status' }, '', `${window.location.pathname}${window.location.search}#status`)
+    setScreen('status')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function returnFromStatus() {
+    const destination = statusReturnScreen
+    window.history.replaceState({ vyoraScreen: destination }, '', `${window.location.pathname}${window.location.search}${destination === 'workspace' ? '#overview' : '#home'}`)
+    setScreen(destination)
+  }
+
+  function returnHomeFromStatus() {
+    sessionStorage.removeItem(SESSION_KEY)
+    window.history.replaceState({ vyoraScreen: 'landing' }, '', `${window.location.pathname}${window.location.search}#home`)
+    setScreen('landing')
+    setPage('overview')
+  }
+
+  useEffect(() => {
+    const syncStatusRoute = () => {
+      if (window.location.hash === '#status') setScreen('status')
+      else if (screen === 'status') setScreen(statusReturnScreen)
+    }
+    window.addEventListener('popstate', syncStatusRoute)
+    return () => window.removeEventListener('popstate', syncStatusRoute)
+  }, [screen, statusReturnScreen])
+
   useEffect(() => {
     localStorage.setItem('vyora-theme', theme)
   }, [theme])
@@ -43,6 +74,7 @@ export default function App() {
   }, [])
 
   function enterDemo() {
+    if (window.location.hash === '#status') window.history.replaceState({ vyoraScreen: 'workspace' }, '', `${window.location.pathname}${window.location.search}#overview`)
     sessionStorage.setItem(SESSION_KEY, 'active')
     setScreen('workspace')
     setPage('overview')
@@ -51,6 +83,7 @@ export default function App() {
 
   function exitDemo() {
     sessionStorage.removeItem(SESSION_KEY)
+    window.history.replaceState({ vyoraScreen: 'landing' }, '', `${window.location.pathname}${window.location.search}#home`)
     setScreen('landing')
     setPage('overview')
     setResult(null)
@@ -89,16 +122,20 @@ export default function App() {
     <div className="app-shell" data-theme={theme}>
       <AppHeader
         signedIn={screen === 'workspace'}
-        access={screen === 'access'}
+        access={screen === 'access' || screen === 'status'}
         activePage={page}
         onNavigate={setPage}
         onEnter={() => setScreen('access')}
-        onBack={() => setScreen('landing')}
+        onBack={() => screen === 'status' ? returnFromStatus() : setScreen('landing')}
         onSignOut={exitDemo}
       />
 
-      {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} theme={theme} onToggleTheme={toggleTheme} />}
+      {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
       {screen === 'access' && <DemoAccessPage onContinue={enterDemo} onBack={() => setScreen('landing')} />}
+      {screen === 'status' && <>
+        <StatusPage onBack={returnFromStatus} />
+        <SiteFooter statusPage runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} onBackHome={returnHomeFromStatus} onEnter={() => setScreen('access')} />
+      </>}
       {screen === 'workspace' && <>
         {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}
         {page === 'scenes' && <SceneLibraryPage scenes={scenes} onAnalyse={chooseScene} />}
@@ -138,7 +175,7 @@ export default function App() {
         </main>}
       </>}
 
-      {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} />}
+      {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
     </div>
   )
 }

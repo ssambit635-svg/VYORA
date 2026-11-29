@@ -63,9 +63,10 @@ interface Props {
   onEnter: () => void
   theme: SiteTheme
   onToggleTheme: () => void
+  onOpenStatus: () => void
 }
 
-export function LandingPage({ health, onEnter, theme, onToggleTheme }: Props) {
+export function LandingPage({ health, onEnter, theme, onToggleTheme, onOpenStatus }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
   const trustSectionRef = useRef<HTMLElement>(null)
   const [earthReady, setEarthReady] = useState(false)
@@ -210,7 +211,7 @@ export function LandingPage({ health, onEnter, theme, onToggleTheme }: Props) {
         </div>
         <p className="trust-visual-note">SYNTHETIC DEMO SCENE PREVIEWS · NOT LIVE OR VERIFIED SATELLITE IMAGERY</p>
       </section>
-      <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={onToggleTheme} onEnter={onEnter} />
+      <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={onToggleTheme} onEnter={onEnter} onOpenStatus={onOpenStatus} />
     </main>
   )
 }
