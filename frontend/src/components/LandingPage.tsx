@@ -7,6 +7,7 @@ import { ArrowDown, ArrowRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { Health } from '../types'
 import { SiteFooter } from './SiteFooter'
+import type { SiteTheme } from './SiteFooter'
 
 const InteractiveEarth = lazy(() => import('./InteractiveEarth').then((module) => ({ default: module.InteractiveEarth })))
 const InteractiveSatellite = lazy(() => import('./InteractiveSatellite').then((module) => ({ default: module.InteractiveSatellite })))
@@ -60,9 +61,11 @@ function ShootingStar() {
 interface Props {
   health: Health | null
   onEnter: () => void
+  theme: SiteTheme
+  onToggleTheme: () => void
 }
 
-export function LandingPage({ health, onEnter }: Props) {
+export function LandingPage({ health, onEnter, theme, onToggleTheme }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
   const trustSectionRef = useRef<HTMLElement>(null)
   const [earthReady, setEarthReady] = useState(false)
@@ -207,7 +210,7 @@ export function LandingPage({ health, onEnter }: Props) {
         </div>
         <p className="trust-visual-note">SYNTHETIC DEMO SCENE PREVIEWS · NOT LIVE OR VERIFIED SATELLITE IMAGERY</p>
       </section>
-      <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} />
+      <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={onToggleTheme} onEnter={onEnter} />
     </main>
   )
 }

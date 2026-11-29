@@ -10,6 +10,7 @@ import { ProcessingState } from './components/ProcessingState'
 import { ResultWorkspace } from './components/ResultWorkspace'
 import { SceneLibraryPage } from './components/SceneLibraryPage'
 import { SiteFooter } from './components/SiteFooter'
+import type { SiteTheme } from './components/SiteFooter'
 import { UploadDropzone } from './components/UploadDropzone'
 import type { DemoScene, Health, InferenceResult } from './types'
 
@@ -19,6 +20,8 @@ const SESSION_KEY = 'vyora-local-demo-session'
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() => sessionStorage.getItem(SESSION_KEY) === 'active' ? 'workspace' : 'landing')
+  const [theme, setTheme] = useState<SiteTheme>(() => localStorage.getItem('vyora-theme') === 'light' ? 'light' : 'dark')
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark')
   const [page, setPage] = useState<WorkspacePage>('overview')
   const [health, setHealth] = useState<Health | null>(null)
   const [scenes, setScenes] = useState<DemoScene[]>([])
@@ -29,6 +32,10 @@ export default function App() {
   const [error, setError] = useState('')
   const resultsRef = useRef<HTMLDivElement>(null)
   const pngPrototype = health?.input_representation.startsWith('grayscale_') ?? false
+
+  useEffect(() => {
+    localStorage.setItem('vyora-theme', theme)
+  }, [theme])
 
   useEffect(() => {
     fetchHealth().then(setHealth).catch(() => setError('Cannot reach the local API. Start the backend before running a scene.'))
@@ -79,7 +86,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <AppHeader
         signedIn={screen === 'workspace'}
         access={screen === 'access'}
@@ -90,7 +97,7 @@ export default function App() {
         onSignOut={exitDemo}
       />
 
-      {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} />}
+      {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} theme={theme} onToggleTheme={toggleTheme} />}
       {screen === 'access' && <DemoAccessPage onContinue={enterDemo} onBack={() => setScreen('landing')} />}
       {screen === 'workspace' && <>
         {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}
@@ -131,7 +138,7 @@ export default function App() {
         </main>}
       </>}
 
-      {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} />}
+      {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} />}
     </div>
   )
 }
