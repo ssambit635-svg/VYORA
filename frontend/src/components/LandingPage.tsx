@@ -10,6 +10,40 @@ import { SiteFooter } from './SiteFooter'
 
 const InteractiveEarth = lazy(() => import('./InteractiveEarth').then((module) => ({ default: module.InteractiveEarth })))
 const InteractiveSatellite = lazy(() => import('./InteractiveSatellite').then((module) => ({ default: module.InteractiveSatellite })))
+const HERO_SCENES = ['SAR ORBIT CONCEPT', 'THERMAL CONCEPT', 'SAR GRAYSCALE', 'AI SCAN CONCEPT']
+const HERO_IMAGES = [
+  '/assets/hero-sequence/scene-01-sar-orbit.jpg',
+  '/assets/hero-sequence/scene-02-thermal.jpg',
+  '/assets/hero-sequence/scene-03-grayscale-sar.jpg',
+  '/assets/hero-sequence/scene-04-ai-green-scan.jpg',
+]
+
+function ShootingStar() {
+  const [star, setStar] = useState<{ top: number; left: number; id: number } | null>(null)
+
+  useEffect(() => {
+    let showTimer = 0
+    let hideTimer = 0
+    let sequence = 0
+    let alive = true
+    const schedule = () => {
+      showTimer = window.setTimeout(() => {
+        if (!alive) return
+        sequence += 1
+        setStar({ top: 8 + Math.random() * 45, left: 38 + Math.random() * 52, id: sequence })
+        hideTimer = window.setTimeout(() => {
+          if (!alive) return
+          setStar(null)
+          schedule()
+        }, 1200)
+      }, 4000 + Math.random() * 6000)
+    }
+    schedule()
+    return () => { alive = false; window.clearTimeout(showTimer); window.clearTimeout(hideTimer) }
+  }, [])
+
+  return star ? <i key={star.id} className="space-shooting-star" style={{ top: `${star.top}%`, left: `${star.left}%` }} aria-hidden="true" /> : null
+}
 
 interface Props {
   health: Health | null
@@ -19,19 +53,49 @@ interface Props {
 export function LandingPage({ health, onEnter }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
   const [earthReady, setEarthReady] = useState(false)
+  const [heroScene, setHeroScene] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
     const earthObserver = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setEarthReady(true); earthObserver.disconnect() }
     }, { rootMargin: '240px' })
     if (earthStageRef.current) earthObserver.observe(earthStageRef.current)
-    return () => earthObserver.disconnect()
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotionPreference = () => setReducedMotion(motionQuery.matches)
+    syncMotionPreference()
+    motionQuery.addEventListener('change', syncMotionPreference)
+    return () => {
+      earthObserver.disconnect()
+      motionQuery.removeEventListener('change', syncMotionPreference)
+    }
   }, [])
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const sceneTimer = window.setInterval(() => setHeroScene((scene) => (scene + 1) % HERO_IMAGES.length), 4000)
+    return () => window.clearInterval(sceneTimer)
+  }, [reducedMotion])
 
   return (
     <main className="public-page cinematic-landing" id="home">
       <section className="landing-journey" aria-label="Earth observation for careful interpretation">
         <div className="journey-sticky">
+          <div className="hero-scene-images" aria-hidden="true">
+            {HERO_IMAGES.map((image, index) => <img
+              key={image}
+              className={`hero-background-image ${heroScene === index ? 'is-active' : ''}`}
+              src={image}
+              alt=""
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+            />)}
+          </div>
+          <div className={`hero-video-overlays ${heroScene === 3 ? 'is-ai-scene' : ''}`} aria-hidden="true">
+            <div className="hero-ai-grid" />
+          </div>
+          <div className="hero-scene-label" aria-live="off"><span>SCENE 0{heroScene + 1} / 04</span><strong>{HERO_SCENES[heroScene]}</strong></div>
+          <div className="hero-visual-disclaimer">CINEMATIC CONCEPT SEQUENCE · NOT LIVE DATA</div>
           <div className="journey-gridlines" aria-hidden="true" />
           <div className="journey-copy reveal-lines">
             <span className="hero-overline"><i /> EARTH OBSERVATION · MADE REVIEWABLE</span>
@@ -49,10 +113,12 @@ export function LandingPage({ health, onEnter }: Props) {
       </section>
 
       <section className="landing-earth-section" id="earth-model" ref={earthStageRef} aria-label="Interactive Earth model">
-        <div className="earth-section-copy"><span className="section-kicker">INTERACTIVE 3D EARTH · VISUAL CONTEXT</span><h2>A closer look at<br /><em>the whole Earth.</em></h2><p>Rotate this 3D scene to explore the day, night and cloud layers. The spacecraft and orbital paths are illustrative models, not live positions or mission data.</p><div className="earth-section-credits"><span><i /> NASA Earth textures</span><span><i /> GOES + Landsat 8 3D models</span><span><i /> Illustrative paths · not to scale</span></div></div>
-        <div className="earth-section-visual">
-          {earthReady ? <Suspense fallback={<div className="earth-section-placeholder">Loading interactive Earth…</div>}><InteractiveEarth scrollStageRef={earthStageRef} /></Suspense> : <div className="earth-section-placeholder">3D Earth loads as you reach this section.</div>}
-          <span className="earth-section-coordinates">DRAG TO ROTATE <i /> SCROLL TO EXPLORE</span>
+        <div className="earth-section-sky" aria-hidden="true"><div className="earth-starfield" /><ShootingStar /></div>
+        <div className="earth-section-content">
+          <div className="earth-section-visual">
+            {earthReady ? <Suspense fallback={<div className="earth-section-placeholder">Loading interactive Earth…</div>}><InteractiveEarth scrollStageRef={earthStageRef} showSatellites={false} /></Suspense> : <div className="earth-section-placeholder">3D Earth loads as you reach this section.</div>}
+          </div>
+          <div className="earth-section-copy"><h2><span>A closer look at</span><em>the whole Earth.</em></h2><p>Rotate the globe to explore the Earth in vivid detail.</p></div>
         </div>
       </section>
 
