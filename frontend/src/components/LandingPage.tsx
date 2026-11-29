@@ -10,6 +10,7 @@ import { SiteFooter } from './SiteFooter'
 
 const InteractiveEarth = lazy(() => import('./InteractiveEarth').then((module) => ({ default: module.InteractiveEarth })))
 const InteractiveSatellite = lazy(() => import('./InteractiveSatellite').then((module) => ({ default: module.InteractiveSatellite })))
+const HERO_SCENES = ['SAR ORBIT CONCEPT', 'THERMAL CONCEPT', 'SAR GRAYSCALE', 'AI SCAN CONCEPT']
 
 interface Props {
   health: Health | null
@@ -18,20 +19,62 @@ interface Props {
 
 export function LandingPage({ health, onEnter }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
   const [earthReady, setEarthReady] = useState(false)
+  const [heroScene, setHeroScene] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
     const earthObserver = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { setEarthReady(true); earthObserver.disconnect() }
     }, { rootMargin: '240px' })
     if (earthStageRef.current) earthObserver.observe(earthStageRef.current)
-    return () => earthObserver.disconnect()
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotionPreference = () => {
+      setReducedMotion(motionQuery.matches)
+      const video = heroVideoRef.current
+      if (!video) return
+      if (motionQuery.matches) video.pause()
+      else void video.play().catch(() => {})
+    }
+    syncMotionPreference()
+    motionQuery.addEventListener('change', syncMotionPreference)
+    return () => {
+      earthObserver.disconnect()
+      motionQuery.removeEventListener('change', syncMotionPreference)
+      heroVideoRef.current?.pause()
+    }
   }, [])
 
   return (
     <main className="public-page cinematic-landing" id="home">
       <section className="landing-journey" aria-label="Earth observation for careful interpretation">
         <div className="journey-sticky">
+          <img className="hero-background-poster" src="/assets/vyora-hero-poster.jpg" alt="" />
+          <video
+            ref={heroVideoRef}
+            className="hero-background-video"
+            muted
+            loop
+            playsInline
+            preload="auto"
+            autoPlay={!reducedMotion}
+            poster="/assets/vyora-hero-poster.jpg"
+            aria-hidden="true"
+            onTimeUpdate={(event) => {
+              const nextScene = Math.min(3, Math.floor((event.currentTarget.currentTime % 16) / 4))
+              setHeroScene((current) => current === nextScene ? current : nextScene)
+            }}
+          >
+            <source src="/assets/vyora-hero-loop.mp4" type="video/mp4" />
+          </video>
+          <div className={`hero-video-overlays ${heroScene === 3 ? 'is-ai-scene' : ''}`} aria-hidden="true">
+            <div className="hero-ai-grid" />
+            <i className="hero-ai-sweep" />
+          </div>
+          <div className="hero-scene-label" aria-live="off"><span>SCENE 0{heroScene + 1} / 04</span><strong>{HERO_SCENES[heroScene]}</strong></div>
+          <div className="hero-visual-disclaimer">CINEMATIC CONCEPT SEQUENCE · NOT LIVE DATA</div>
           <div className="journey-gridlines" aria-hidden="true" />
           <div className="journey-copy reveal-lines">
             <span className="hero-overline"><i /> EARTH OBSERVATION · MADE REVIEWABLE</span>
