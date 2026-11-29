@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
 type SatelliteControls = { yaw: number; pitch: number; zoom: number; dragging: boolean; lastX: number; lastY: number }
-const initialControls = (): SatelliteControls => ({ yaw: -.38, pitch: -.22, zoom: 5.3, dragging: false, lastX: 0, lastY: 0 })
+const initialControls = (): SatelliteControls => ({ yaw: -.38, pitch: -.22, zoom: 6.3, dragging: false, lastX: 0, lastY: 0 })
 
 export function InteractiveSatellite() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -43,15 +43,25 @@ export function InteractiveSatellite() {
     const loader = new GLTFLoader()
     loader.setMeshoptDecoder(MeshoptDecoder)
     let model: THREE.Object3D | null = null
+    let modelMaxDimension = 0
+    const modelCenter = new THREE.Vector3()
+    const fitModel = () => {
+      if (!model || !modelMaxDimension) return
+      const verticalSpan = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+      const targetSize = Math.min(2.35, verticalSpan * .84, verticalSpan * camera.aspect * .84)
+      const scale = targetSize / modelMaxDimension
+      model.scale.setScalar(scale)
+      model.position.set(-modelCenter.x * scale, -modelCenter.y * scale, -modelCenter.z * scale)
+    }
     loader.load('/assets/nasa-goes.glb', (gltf) => {
       const object = gltf.scene
       if (disposed) { disposeObject(object); return }
       const bounds = new THREE.Box3().setFromObject(object)
-      const center = bounds.getCenter(new THREE.Vector3())
+      modelCenter.copy(bounds.getCenter(new THREE.Vector3()))
       const size = bounds.getSize(new THREE.Vector3())
-      const scale = 2.75 / Math.max(size.x, size.y, size.z, .001)
-      object.scale.setScalar(scale)
-      object.position.set(-center.x * scale, -center.y * scale, -center.z * scale)
+      modelMaxDimension = Math.max(size.x, size.y, size.z, .001)
+      model = object
+      fitModel()
       object.traverse((item) => {
         if (item instanceof THREE.Mesh) {
           item.castShadow = false
@@ -62,7 +72,6 @@ export function InteractiveSatellite() {
           })
         }
       })
-      model = object
       scene.add(object)
     }, undefined, () => wrapper.classList.add('satellite-model-fallback'))
 
@@ -72,6 +81,7 @@ export function InteractiveSatellite() {
       renderer.setSize(width, height, false)
       camera.aspect = width / height
       camera.updateProjectionMatrix()
+      fitModel()
     }
     const observer = new ResizeObserver(resize)
     observer.observe(wrapper)
@@ -116,7 +126,7 @@ export function InteractiveSatellite() {
   }, [])
 
   const zoomBy = (distance: number) => {
-    controlsRef.current.zoom = THREE.MathUtils.clamp(controlsRef.current.zoom + distance, 4.4, 10)
+    controlsRef.current.zoom = THREE.MathUtils.clamp(controlsRef.current.zoom + distance, 5.6, 10)
   }
   const resetView = () => { controlsRef.current = initialControls() }
 

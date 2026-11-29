@@ -128,7 +128,6 @@ export function LandingPage({ health, onEnter }: Props) {
             <Suspense fallback={<div className="satellite-exhibit-loading">Loading GOES spacecraft model…</div>}>
               <InteractiveSatellite />
             </Suspense>
-            <span className="satellite-model-id">GOES SPACECRAFT · ILLUSTRATIVE MODEL</span>
           </div>
           <div className="sentinel-copy">
             <span className="sentinel-kicker">TWO SENSORS · DIFFERENT SIGNALS</span>
