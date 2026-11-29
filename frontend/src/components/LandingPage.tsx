@@ -116,9 +116,9 @@ export function LandingPage({ health, onEnter }: Props) {
         <div className="earth-section-sky" aria-hidden="true"><div className="earth-starfield" /><ShootingStar /></div>
         <div className="earth-section-content">
           <div className="earth-section-visual">
-            {earthReady ? <Suspense fallback={<div className="earth-section-placeholder">Loading interactive Earth…</div>}><InteractiveEarth scrollStageRef={earthStageRef} showAstronaut /></Suspense> : <div className="earth-section-placeholder">3D Earth loads as you reach this section.</div>}
+            {earthReady ? <Suspense fallback={<div className="earth-section-placeholder">Loading interactive Earth…</div>}><InteractiveEarth scrollStageRef={earthStageRef} showSatellites={false} /></Suspense> : <div className="earth-section-placeholder">3D Earth loads as you reach this section.</div>}
           </div>
-          <div className="earth-section-copy"><h2>A closer look at <em>the whole Earth.</em></h2><p>Rotate the globe to explore the day, night and cloud layers. Spacecraft and orbital paths are illustrative models, not live positions or mission data.</p></div>
+          <div className="earth-section-copy"><h2><span>A closer look at</span><em>the whole Earth.</em></h2><p>Rotate the globe to explore the Earth in vivid detail.</p></div>
         </div>
       </section>
 
