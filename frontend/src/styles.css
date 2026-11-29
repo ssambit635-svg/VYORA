@@ -2671,7 +2671,7 @@ body { background:#050505; }
 .satellite-view-controls { position:absolute; z-index:4; left:8%; bottom:8%; display:flex; gap:5px; pointer-events:auto; }
 .satellite-view-controls button { display:grid; place-items:center; width:30px; height:30px; padding:0; color:#ddd; border:1px solid rgba(255, 255, 255, .18); border-radius:8px; background:rgba(9, 9, 9, .68); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
 .satellite-view-controls button:hover { background:rgba(255, 255, 255, .12); }
-.interactive-satellite-canvas { touch-action:none; cursor:grab; }
+.interactive-satellite-canvas { touch-action:pan-y; cursor:grab; }
 .interactive-satellite-canvas:active { cursor:grabbing; }
 .interactive-satellite-canvas:focus-visible { outline:1px solid #ddd; outline-offset:-5px; }
 .satellite-model-caption { color:#aaa; }
@@ -2871,4 +2871,40 @@ body { background:#050505; }
 @media(prefers-reduced-motion:reduce) {
  .space-shooting-star { animation:none; display:none; }
  .hero-background-image { transition:none; }
+}
+
+/* Satellite showcase: spacecraft on the left, concise sensor guide on the right. */
+.satellite-exhibit { padding:clamp(48px,7vw,96px) 6%; background:#030406; border-top:0; }
+.satellite-exhibit-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(380px,.95fr); align-items:center; gap:clamp(32px,6vw,96px); width:min(1440px,100%); min-height:min(82svh,760px); margin:0 auto; }
+.satellite-exhibit-stage { position:relative; z-index:2; height:clamp(420px,45vw,610px); min-height:400px; overflow:visible; background:transparent; }
+.satellite-exhibit-stage>.interactive-satellite { position:absolute; inset:0; }
+.satellite-exhibit .satellite-model-caption { display:none; }
+.satellite-exhibit .satellite-view-controls { left:20px; bottom:20px; }
+.satellite-exhibit-loading { position:absolute; inset:0; display:grid; place-items:center; color:#9299a5; font:10px Inter,sans-serif; }
+.sentinel-copy { width:100%; max-width:620px; justify-self:end; }
+.sentinel-kicker { color:#9da9bb; font:8px ui-monospace,monospace; letter-spacing:.2em; }
+.sentinel-copy h2 { margin:16px 0 31px; color:#f2f3f6; font:700 clamp(38px,4.6vw,64px)/1.04 "Space Grotesk",Inter,sans-serif; letter-spacing:-.04em; }
+.sentinel-copy h2 em { color:#aab4c1; font-style:normal; }
+.sentinel-sensor-list { display:grid; gap:22px; }
+.sentinel-sensor-list article { padding:0 0 19px; border-bottom:1px solid #20242d; }
+.sentinel-number { color:#8490a1; font:8px ui-monospace,monospace; letter-spacing:.16em; }
+.sentinel-sensor-list h3 { margin:8px 0 7px; color:#f0f2f5; font:700 clamp(24px,2.5vw,32px)/1.1 "Space Grotesk",Inter,sans-serif; letter-spacing:-.02em; }
+.sentinel-sensor-list p { max-width:530px; margin:0; color:#adb4bf; font:400 13px/1.75 Inter,sans-serif; }
+.sentinel-model-note { margin:17px 0 0; color:#76808e; font:10px/1.65 Inter,sans-serif; }
+@media(max-width:760px) {
+ .satellite-exhibit { padding:44px 6% 56px; }
+ .satellite-exhibit-layout { grid-template-columns:minmax(0,1fr); gap:26px; min-height:0; }
+ .satellite-exhibit-stage { height:clamp(340px,72vw,500px); min-height:330px; }
+ .sentinel-copy { max-width:none; }
+ .sentinel-copy h2 { margin:12px 0 24px; font-size:clamp(38px,8vw,54px); }
+ .sentinel-sensor-list { gap:17px; }
+}
+@media(max-width:480px) {
+ .satellite-exhibit { padding:36px 18px 48px; }
+ .satellite-exhibit-layout { gap:18px; }
+ .satellite-exhibit-stage { min-height:310px; }
+ .satellite-model-id { top:16px; left:15px; font-size:7px; }
+ .satellite-exhibit .satellite-view-controls { left:12px; bottom:12px; }
+ .sentinel-sensor-list h3 { font-size:25px; }
+ .sentinel-sensor-list p { font-size:12px; }
 }
