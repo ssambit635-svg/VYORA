@@ -1,4 +1,4 @@
-import { Activity, ArrowUp, ArrowUpRight, BookOpen, Globe2, Layers3, Moon, Radar, Sun } from 'lucide-react'
+import { Activity, ArrowUpRight, BookOpen, Globe2, Layers3, Radar } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { NASA_EYES_URL } from '../externalLinks'
 
@@ -25,7 +25,6 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
   const [pullDistance, setPullDistance] = useState(0)
   const [isPulling, setIsPulling] = useState(false)
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
-  const ThemeIcon = theme === 'dark' ? Sun : Moon
 
   function beginPull(event: React.PointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 && event.pointerType !== 'touch') return
@@ -69,7 +68,6 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
     <footer className={`site-footer ${workspace ? 'workspace-site-footer' : ''}`}>
       <div className="site-footer-layout">
         <aside className={`footer-lamp-column ${theme === 'light' ? 'lamp-is-on' : ''}`} aria-label="Appearance switch">
-          <div className="footer-lamp-caption"><span>VYORA / LIGHT CONTROL</span><i aria-hidden="true" /></div>
           <div className="footer-lamp-stage" style={{ '--thread-pull': `${pullDistance}px` } as React.CSSProperties}>
             <svg className="footer-pendant" viewBox="0 0 240 150" role="img" aria-label="A hanging metal pendant lamp">
               <defs>
@@ -109,8 +107,6 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
             </button>
             <div className="footer-lamp-floor-glow" aria-hidden="true" />
           </div>
-          <div className="footer-lamp-readout"><span>ROOM LIGHT</span><strong><ThemeIcon size={13} /> {theme === 'dark' ? 'OFF' : 'ON'}</strong></div>
-          <p className="footer-lamp-hint">PULL THE CHAIN TO SWITCH THE PAGE THEME</p>
         </aside>
 
         <div className="footer-board">
@@ -168,12 +164,6 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
             </section>
           </div>
 
-          <div className="site-footer-bottom">
-            <span>VYORA · LOCAL RESEARCH DEMO</span>
-            <span>Runner: {runnerLabel}</span>
-            <span>NOT GROUND TRUTH · NOT AN OFFICIAL MAP</span>
-            <a className="footer-back-top" href={workspace ? '#overview' : '#home'} onClick={workspace ? (event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) } : statusPage ? (event) => { event.preventDefault(); onBackHome?.() } : undefined} aria-label={statusPage ? 'Back to Vyora home' : 'Back to top'}><ArrowUp size={14} /> TOP</a>
-          </div>
         </div>
       </div>
     </footer>
