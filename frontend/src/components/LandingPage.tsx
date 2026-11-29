@@ -17,6 +17,12 @@ const HERO_IMAGES = [
   '/assets/hero-sequence/scene-03-grayscale-sar.jpg',
   '/assets/hero-sequence/scene-04-ai-green-scan.jpg',
 ]
+const CAPABILITIES = [
+  { title: 'Explore demo scenes', description: 'Start with prepared SAR examples.', image: HERO_IMAGES[2], alt: 'Illustrative grayscale SAR image' },
+  { title: 'Upload imagery', description: 'Review GeoTIFF, PNG or JPEG inputs.', image: HERO_IMAGES[0], alt: 'Illustrative satellite above Earth' },
+  { title: 'Inspect an estimate', description: 'Compare the model result with its source.', image: HERO_IMAGES[3], alt: 'Illustrative green analysis scan' },
+  { title: 'Export evidence', description: 'Download previews and a JSON summary.', image: HERO_IMAGES[1], alt: 'Illustrative thermal Earth image' },
+]
 
 function ShootingStar() {
   const [star, setStar] = useState<{ top: number; left: number; id: number } | null>(null)
@@ -146,6 +152,24 @@ export function LandingPage({ health, onEnter }: Props) {
             </div>
             <p className="sentinel-model-note">The 3D model is GOES, not a Sentinel spacecraft. The Sentinel descriptions refer to imagery used in Earth observation.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="landing-capabilities" aria-labelledby="capabilities-title">
+        <div className="capabilities-heading">
+          <h2 id="capabilities-title">CLICK A VYORA CAPABILITY TO START EXPLORING</h2>
+          <span>ILLUSTRATIVE THUMBNAILS</span>
+        </div>
+        <div className="capability-rail">
+          {CAPABILITIES.map((capability) => <button
+            className="capability-card"
+            key={capability.title}
+            onClick={onEnter}
+            aria-label={`${capability.title}. ${capability.description} Open the Vyora workspace.`}
+          >
+            <img src={capability.image} alt={capability.alt} loading="lazy" decoding="async" />
+            <span className="capability-card-copy"><strong>{capability.title}</strong><small>{capability.description}</small></span>
+          </button>)}
         </div>
       </section>
       <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} />

@@ -2908,3 +2908,33 @@ body { background:#050505; }
  .sentinel-sensor-list h3 { font-size:25px; }
  .sentinel-sensor-list p { font-size:12px; }
 }
+
+/* Product-style capability rail inspired by the reference, using existing imagery. */
+.landing-capabilities { padding:22px 3.5% 32px; background:#17171a; border-top:1px solid #232328; }
+.capabilities-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:0 0 22px; }
+.capabilities-heading h2 { margin:0; color:#e4e4e8; font:500 9px/1.4 ui-monospace,monospace; letter-spacing:.24em; }
+.capabilities-heading>span { color:#777980; font:7px ui-monospace,monospace; letter-spacing:.15em; }
+.capability-rail { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,2vw,28px); }
+.capability-card { display:flex; min-width:0; align-items:center; gap:clamp(13px,1.8vw,22px); padding:8px 4px; border:0; border-radius:0; background:transparent; color:#f2f2f4; text-align:left; cursor:pointer; }
+.capability-card img { display:block; flex:0 0 clamp(70px,7.2vw,98px); width:clamp(70px,7.2vw,98px); height:clamp(70px,7.2vw,98px); border:1px solid rgba(255,255,255,.08); border-radius:50%; object-fit:cover; object-position:center; transition:transform .3s ease,filter .3s ease; }
+.capability-card-copy { display:grid; min-width:0; gap:7px; }
+.capability-card-copy strong { color:#f1f1f3; font:700 clamp(15px,1.35vw,19px)/1.1 "Space Grotesk",Inter,sans-serif; letter-spacing:-.025em; transition:color .2s; }
+.capability-card-copy small { max-width:165px; color:#999aa1; font:400 12px/1.38 Inter,sans-serif; }
+.capability-card:hover img { transform:scale(1.06); filter:brightness(1.12) saturate(1.08); }
+.capability-card:hover .capability-card-copy strong { color:#fff; }
+.capability-card:focus-visible { outline:1px solid #c7c9d0; outline-offset:3px; }
+@media(max-width:980px) {
+ .capability-rail { display:flex; gap:24px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
+ .capability-rail::-webkit-scrollbar { display:none; }
+ .capability-card { flex:0 0 min(285px,78vw); scroll-snap-align:start; }
+}
+@media(max-width:600px) {
+ .landing-capabilities { padding:20px 18px 26px; }
+ .capabilities-heading { align-items:flex-start; margin-bottom:15px; }
+ .capabilities-heading h2 { max-width:255px; font-size:8px; letter-spacing:.18em; }
+ .capabilities-heading>span { font-size:6px; text-align:right; }
+ .capability-rail { gap:14px; }
+ .capability-card { flex-basis:min(275px,83vw); gap:15px; }
+ .capability-card img { flex-basis:82px; width:82px; height:82px; }
+ .capability-card-copy strong { font-size:17px; }
+}
