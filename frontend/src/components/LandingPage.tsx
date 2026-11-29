@@ -23,6 +23,12 @@ const CAPABILITIES = [
   { title: 'Inspect an estimate', description: 'Compare the model result with its source.', image: HERO_IMAGES[3], alt: 'Illustrative green analysis scan' },
   { title: 'Export evidence', description: 'Download previews and a JSON summary.', image: HERO_IMAGES[1], alt: 'Illustrative thermal Earth image' },
 ]
+const TRUST_CARDS = [
+  { label: 'RUN MODE', title: 'Know what actually ran.', description: 'The API reports development rules or a local model checkpoint. Development mode is clearly labelled; it is not trained-model inference.', image: HERO_IMAGES[3], alt: 'Illustrative green analysis scan', kind: 'mode' },
+  { label: 'INPUT PROVENANCE', title: 'The input sets the limits.', description: 'Use a two-band VV/VH GeoTIFF or a PNG/JPEG preview. A single-channel preview is duplicated for the input path—not genuine VV/VH.', image: HERO_IMAGES[2], alt: 'Illustrative grayscale SAR texture', kind: 'input' },
+  { label: 'RUN DIAGNOSTICS', title: 'Metrics are not certainty.', description: 'Consistency and structure values describe diagnostics from a run. They are not calibrated confidence, accuracy, hazard probabilities, or validated classifications.', image: HERO_IMAGES[1], alt: 'Illustrative thermal Earth image', kind: 'metrics' },
+  { label: 'RESPONSIBLE USE', title: 'Explore imagery, not alerts.', description: 'Vyora has no live satellite telemetry and is not an official warning or hazard-detection system. Space visuals are illustrative.', image: HERO_IMAGES[0], alt: 'Illustrative satellite above Earth', kind: 'limits' },
+]
 
 function ShootingStar() {
   const [star, setStar] = useState<{ top: number; left: number; id: number } | null>(null)
@@ -58,7 +64,9 @@ interface Props {
 
 export function LandingPage({ health, onEnter }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
+  const trustSectionRef = useRef<HTMLElement>(null)
   const [earthReady, setEarthReady] = useState(false)
+  const [trustCardsVisible, setTrustCardsVisible] = useState(false)
   const [heroScene, setHeroScene] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
@@ -67,6 +75,10 @@ export function LandingPage({ health, onEnter }: Props) {
       if (entry.isIntersecting) { setEarthReady(true); earthObserver.disconnect() }
     }, { rootMargin: '240px' })
     if (earthStageRef.current) earthObserver.observe(earthStageRef.current)
+    const trustObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setTrustCardsVisible(true); trustObserver.disconnect() }
+    }, { threshold: .16, rootMargin: '0px 0px -50px 0px' })
+    if (trustSectionRef.current) trustObserver.observe(trustSectionRef.current)
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const syncMotionPreference = () => setReducedMotion(motionQuery.matches)
@@ -74,6 +86,7 @@ export function LandingPage({ health, onEnter }: Props) {
     motionQuery.addEventListener('change', syncMotionPreference)
     return () => {
       earthObserver.disconnect()
+      trustObserver.disconnect()
       motionQuery.removeEventListener('change', syncMotionPreference)
     }
   }, [])
@@ -171,6 +184,28 @@ export function LandingPage({ health, onEnter }: Props) {
             <span className="capability-card-copy"><strong>{capability.title}</strong><small>{capability.description}</small></span>
           </button>)}
         </div>
+      </section>
+
+      <section className={`landing-trust-section ${trustCardsVisible ? 'is-visible' : ''}`} aria-labelledby="trust-title" ref={trustSectionRef}>
+        <div className="trust-section-heading">
+          <div><span>BUILT FOR REVIEW, NOT OVERCLAIM</span><h2 id="trust-title">Clear signals.<br /><em>Honest limits.</em></h2></div>
+          <p>Know how each result was produced, what the input represents, and what the numbers can—and cannot—tell you.</p>
+        </div>
+        <div className="trust-card-grid">
+          {TRUST_CARDS.map((card, index) => <article className={`trust-card trust-card-${card.kind}`} key={card.kind}>
+            <div className="trust-card-art">
+              <img src={card.image} alt={card.alt} loading="lazy" decoding="async" />
+              <span>0{index + 1}</span>
+              <i aria-hidden="true" />
+            </div>
+            <div className="trust-card-copy">
+              <span>{card.label}</span>
+              <h3>{card.title}</h3>
+              <p>{card.description}</p>
+            </div>
+          </article>)}
+        </div>
+        <p className="trust-visual-note">THUMBNAILS ARE ILLUSTRATIVE CONCEPT ART · NOT LIVE OR VERIFIED SATELLITE IMAGERY</p>
       </section>
       <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} />
     </main>
