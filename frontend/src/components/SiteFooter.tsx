@@ -1,5 +1,5 @@
-import { Activity, ArrowUpRight, BookOpen, Globe2, Layers3, Radar } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Activity, ArrowUpRight, BookOpen, Globe2, Layers3, Moon, Radar, Sun } from 'lucide-react'
+import { BlackHoleCanvas } from './BlackHoleCanvas'
 import { NASA_EYES_URL } from '../externalLinks'
 
 type Page = 'overview' | 'analyse' | 'scenes' | 'method'
@@ -18,96 +18,22 @@ interface Props {
 }
 
 const GOES_LOOP_URL = 'https://www.star.nesdis.noaa.gov/goes/fulldisk_band.php?sat=G19&band=GEOCOLOR&length=12'
+const WORDMARK = 'VYORA'
 
 export function SiteFooter({ runnerLabel, workspace = false, statusPage = false, onNavigate, theme, onToggleTheme, onEnter, onOpenStatus, onBackHome }: Props) {
-  const dragStartY = useRef<number | null>(null)
-  const suppressClick = useRef(false)
-  const [pullDistance, setPullDistance] = useState(0)
-  const [isPulling, setIsPulling] = useState(false)
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
-
-  function beginPull(event: React.PointerEvent<HTMLButtonElement>) {
-    if (event.button !== 0 && event.pointerType !== 'touch') return
-    dragStartY.current = event.clientY
-    setIsPulling(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function movePull(event: React.PointerEvent<HTMLButtonElement>) {
-    if (dragStartY.current === null) return
-    setPullDistance(Math.max(0, Math.min(34, event.clientY - dragStartY.current)))
-  }
-
-  function finishPull(event: React.PointerEvent<HTMLButtonElement>) {
-    if (dragStartY.current === null) return
-    const pulled = event.clientY - dragStartY.current >= 12
-    dragStartY.current = null
-    setIsPulling(false)
-    setPullDistance(0)
-    if (pulled) {
-      suppressClick.current = true
-      onToggleTheme()
-    }
-  }
-
-  function cancelPull() {
-    dragStartY.current = null
-    setIsPulling(false)
-    setPullDistance(0)
-  }
-
-  function handlePullClick() {
-    if (suppressClick.current) {
-      suppressClick.current = false
-      return
-    }
-    onToggleTheme()
-  }
+  const ThemeIcon = theme === 'dark' ? Sun : Moon
 
   return (
-    <footer className={`site-footer ${workspace ? 'workspace-site-footer' : ''}`}>
-      <div className="site-footer-layout">
-        <aside className={`footer-lamp-column ${theme === 'light' ? 'lamp-is-on' : ''}`} aria-label="Appearance switch">
-          <div className="footer-lamp-stage" style={{ '--thread-pull': `${pullDistance}px` } as React.CSSProperties}>
-            <svg className="footer-pendant" viewBox="0 0 240 150" role="img" aria-label="A hanging metal pendant lamp">
-              <defs>
-                <linearGradient id="lamp-metal" x1="0" x2="0.15" y1="0" y2="1">
-                  <stop offset="0" stopColor="#55575b" />
-                  <stop offset=".34" stopColor="#25272b" />
-                  <stop offset=".72" stopColor="#111316" />
-                  <stop offset="1" stopColor="#85878a" />
-                </linearGradient>
-                <radialGradient id="lamp-glow" cx="50%" cy="0%" r="100%">
-                  <stop offset="0" stopColor="#fff4cb" stopOpacity=".85" />
-                  <stop offset="1" stopColor="#fff4cb" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <ellipse className="footer-lamp-ceiling" cx="120" cy="13" rx="24" ry="7" />
-              <path className="footer-lamp-stem" d="M120 16v20" />
-              <path className="footer-lamp-shade" d="M24 45Q30 14 120 13q90 1 96 32l-15 39q-6 15-81 18-75-3-81-18L24 45Z" />
-              <ellipse className="footer-lamp-rim" cx="120" cy="84" rx="81" ry="17" />
-              <ellipse className="footer-lamp-inner" cx="120" cy="82" rx="68" ry="12" />
-              <path className="footer-lamp-bulb-glow" d="M55 88q65 61 130 0-65-16-130 0Z" />
-              <path className="footer-lamp-bulb" d="M116 77h8l4 11-8 7-8-7 4-11Z" />
-            </svg>
-            <button
-              className={`footer-lamp-pull ${isPulling ? 'is-pulling' : ''}`}
-              type="button"
-              aria-label={`Pull the lamp chain to switch to ${nextTheme} mode`}
-              aria-pressed={theme === 'light'}
-              title={`Pull to switch to ${nextTheme} mode`}
-              onPointerDown={beginPull}
-              onPointerMove={movePull}
-              onPointerUp={finishPull}
-              onPointerCancel={cancelPull}
-              onClick={handlePullClick}
-            >
-              <span className="footer-lamp-chain" aria-hidden="true" />
-              <span className="footer-lamp-drop" aria-hidden="true"><i /></span>
-            </button>
-            <div className="footer-lamp-floor-glow" aria-hidden="true" />
-          </div>
-        </aside>
+    <footer className={`site-footer blackhole-footer ${workspace ? 'workspace-site-footer' : ''}`}>
+      <div className="blackhole-footer-wrap">
+        <section className="blackhole-scene" aria-label="Gravitational lensing visualization">
+          <BlackHoleCanvas />
+          <div className="blackhole-scene-vignette" aria-hidden="true" />
+          <button className="blackhole-theme-toggle" type="button" onClick={onToggleTheme} aria-label={`Switch to ${nextTheme} mode`} title={`Switch to ${nextTheme} mode`}>
+            <ThemeIcon size={16} aria-hidden="true" />
+          </button>
+        </section>
 
         <div className="footer-board">
           <div className="footer-board-top">
@@ -163,7 +89,10 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
               <a className="footer-contact-placeholder" href="https://ssambit635-svg.github.io/portfolio.site/" target="_blank" rel="noreferrer"><span>PORTFOLIO</span><strong>Personal site <ArrowUpRight size={11} /></strong></a>
             </section>
           </div>
+        </div>
 
+        <div className="blackhole-wordmark" role="img" aria-label="Vyora">
+          {Array.from(WORDMARK).map((letter, index) => <span key={`${letter}-${index}`} style={{ '--letter-index': index, '--gravity-x': `${(2 - index) * 9}px` } as React.CSSProperties} aria-hidden="true">{letter}</span>)}
         </div>
       </div>
     </footer>
