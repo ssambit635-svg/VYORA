@@ -116,7 +116,7 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
         <div className="footer-board">
           <div className="footer-board-top">
             <section className="footer-brand-card" aria-label="About Vyora">
-              <a className="footer-brand" href={workspace ? '#overview' : '#home'} onClick={workspace ? (event) => { event.preventDefault(); onNavigate?.('overview') } : undefined} aria-label="Vyora home">
+              <a className="footer-brand" href={workspace ? '#overview' : '#home'} onClick={workspace ? (event) => { event.preventDefault(); onNavigate?.('overview') } : statusPage ? (event) => { event.preventDefault(); onBackHome?.() } : undefined} aria-label="Vyora home">
                 <img src="/assets/vyora-brand.png" alt="Vyora" />
               </a>
               <p>Confidence-aware SAR interpretation, with the source visible and the limits clear.</p>
@@ -172,7 +172,7 @@ export function SiteFooter({ runnerLabel, workspace = false, statusPage = false,
             <span>VYORA · LOCAL RESEARCH DEMO</span>
             <span>Runner: {runnerLabel}</span>
             <span>NOT GROUND TRUTH · NOT AN OFFICIAL MAP</span>
-            <a className="footer-back-top" href={workspace ? '#overview' : '#home'} onClick={workspace ? (event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) } : undefined} aria-label="Back to top"><ArrowUp size={14} /> TOP</a>
+            <a className="footer-back-top" href={workspace ? '#overview' : '#home'} onClick={workspace ? (event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) } : statusPage ? (event) => { event.preventDefault(); onBackHome?.() } : undefined} aria-label={statusPage ? 'Back to Vyora home' : 'Back to top'}><ArrowUp size={14} /> TOP</a>
           </div>
         </div>
       </div>
