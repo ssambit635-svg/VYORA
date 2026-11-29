@@ -3197,3 +3197,45 @@ body { background:#050505; }
 @media(prefers-reduced-motion:reduce) {
   .status-refreshing,.status-service-state.state-checking svg { animation:none !important; }
 }
+
+/* A procedural black-hole finale for the footer: lensed stars, turbulent plasma, photon ring. */
+.site-footer.blackhole-footer {
+  position:relative;
+  margin:0;
+  padding:0 clamp(16px,4vw,56px) 28px;
+  overflow:hidden;
+  border-top:1px solid #11151e;
+  background:#020308;
+  color:#eceef2;
+}
+.site-footer.blackhole-footer:before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 22%,rgba(45,52,70,.14),transparent 46%),linear-gradient(180deg,#020308 0%,#03040a 52%,#020308 100%); }
+.blackhole-footer-wrap { position:relative; z-index:1; width:min(1500px,100%); margin:0 auto; }
+.blackhole-scene { position:relative; z-index:0; width:min(1320px,100%); height:clamp(280px,37vw,500px); margin:0 auto 12px; overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at 50% 48%,#12131a 0%,#080a10 35%,#020308 75%); }
+.blackhole-scene-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
+.blackhole-scene-vignette { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,#020308 0%,transparent 18%,transparent 82%,#020308 100%),linear-gradient(0deg,#020308 0%,rgba(2,3,8,.2) 20%,transparent 61%,#020308 100%); }
+.blackhole-theme-toggle { position:absolute; z-index:3; top:clamp(14px,2vw,26px); right:clamp(8px,1.6vw,22px); display:grid; width:42px; height:42px; place-items:center; border:1px solid rgba(206,215,233,.2); border-radius:50%; background:rgba(12,15,22,.72); color:#d7deeb; box-shadow:0 7px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter:blur(8px); cursor:pointer; transition:transform .2s,border-color .2s,background .2s; }
+.blackhole-theme-toggle:hover { transform:translateY(-2px); border-color:rgba(236,226,207,.62); background:rgba(26,27,33,.9); }
+.blackhole-theme-toggle:focus-visible { outline:2px solid #ebd0a0; outline-offset:3px; }
+.blackhole-footer .footer-board { position:relative; z-index:2; }
+.blackhole-wordmark { position:relative; display:flex; width:100%; min-width:0; justify-content:center; align-items:center; gap:.055em; margin:clamp(45px,7vw,96px) auto 10px; overflow:hidden; color:#e6e5e2; font:800 clamp(72px,18vw,254px)/.78 "Space Grotesk",Inter,sans-serif; letter-spacing:.115em; text-align:center; white-space:nowrap; transform:scaleX(1.045); transform-origin:center; }
+.blackhole-wordmark:before { content:""; position:absolute; z-index:-1; left:50%; top:52%; width:min(75vw,1050px); height:58%; transform:translate(-50%,-50%); background:radial-gradient(ellipse,rgba(126,101,76,.18),transparent 70%); filter:blur(14px); }
+.blackhole-wordmark span { display:inline-block; background:linear-gradient(180deg,#fffdf9 4%,#d1d0cd 56%,#8a8c92 100%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 4px 17px rgba(193,178,155,.12)); animation:blackhole-letter-pull 13s ease-in-out infinite; animation-delay:calc(var(--letter-index) * -170ms); will-change:transform,filter; }
+@keyframes blackhole-letter-pull {
+  0%,76%,100% { transform:translate3d(0,0,0) scaleX(1) scaleY(1); filter:blur(0); opacity:1; }
+  80% { transform:translate3d(calc(var(--gravity-x) * .35),-.04em,0) scaleX(1.12) scaleY(.98); filter:blur(0); opacity:1; }
+  84% { transform:translate3d(var(--gravity-x),-.28em,0) scaleX(.62) scaleY(.82) skewX(5deg); filter:blur(2px); opacity:.72; }
+  88% { transform:translate3d(calc(var(--gravity-x) * 1.8),-.72em,0) scaleX(.16) scaleY(.54) skewX(9deg); filter:blur(7px); opacity:.12; }
+  92%,95% { transform:translate3d(calc(var(--gravity-x) * 2.2),-.92em,0) scaleX(.015) scaleY(.35); filter:blur(10px); opacity:0; }
+  98% { transform:translate3d(0,0,0) scaleX(1) scaleY(1); filter:blur(0); opacity:1; }
+}
+.app-shell[data-theme="light"] .site-footer.blackhole-footer { border-color:#191d25; background:#020308; color:#eceef2; }
+.app-shell[data-theme="light"] .blackhole-scene { background:radial-gradient(ellipse at 50% 48%,#12131a 0%,#080a10 35%,#020308 75%); }
+.app-shell[data-theme="light"] .blackhole-theme-toggle { border-color:rgba(206,215,233,.2); background:rgba(12,15,22,.72); color:#d7deeb; }
+@media(max-width:680px) {
+  .blackhole-scene { height:clamp(250px,70vw,360px); margin-bottom:6px; }
+  .blackhole-wordmark { margin-top:50px; font-size:clamp(66px,18vw,124px); letter-spacing:.09em; transform:scaleX(1.02); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .blackhole-wordmark span { animation:none !important; will-change:auto; }
+  .blackhole-theme-toggle { transition:none !important; }
+}
