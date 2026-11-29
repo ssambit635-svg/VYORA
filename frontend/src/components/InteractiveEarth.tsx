@@ -10,6 +10,7 @@ const INITIAL_PITCH = -0.08
 interface Props {
   scrollStageRef: RefObject<HTMLElement>
   enableScrollZoom?: boolean
+  showAstronaut?: boolean
 }
 
 type GlobeInteraction = { yaw: number; pitch: number; dragging: boolean; lastX: number; lastY: number }
@@ -37,7 +38,7 @@ function makeFallbackSatellite(accent: string) {
   return group
 }
 
-export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false }: Props) {
+export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, showAstronaut = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const zoomTargetRef = useRef(6.05)
@@ -197,6 +198,31 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false }: P
     addOrbit(1.94, new THREE.Euler(.65, .06, -.28), '#adadad', .48, .4, '/assets/nasa-goes.glb', '#999999')
     addOrbit(2.12, new THREE.Euler(-.82, .24, .42), '#a7a7a7', .28, 2.5, '/assets/nasa-landsat8.glb', '#a9a9a9')
 
+    const astronautPivot = showAstronaut ? new THREE.Group() : null
+    if (astronautPivot) {
+      astronautPivot.position.set(1.84, 1.03, .16)
+      scene.add(astronautPivot)
+      gltfLoader.load('/assets/spaceman.glb', (gltf) => {
+        const model = gltf.scene
+        if (disposed) { disposeObject(model); return }
+        const bounds = new THREE.Box3().setFromObject(model)
+        const size = bounds.getSize(new THREE.Vector3())
+        const center = bounds.getCenter(new THREE.Vector3())
+        const scale = .43 / Math.max(size.x, size.y, size.z, .001)
+        model.scale.setScalar(scale)
+        model.position.set(-center.x * scale, -center.y * scale, -center.z * scale)
+        model.traverse((item) => {
+          if (item instanceof THREE.Mesh) {
+            item.castShadow = false
+            item.receiveShadow = false
+            const mats = Array.isArray(item.material) ? item.material : [item.material]
+            mats.forEach((mat) => { if ('roughness' in mat) (mat as THREE.MeshStandardMaterial).roughness = Math.max(.48, (mat as THREE.MeshStandardMaterial).roughness ?? .6) })
+          }
+        })
+        astronautPivot.add(model)
+      })
+    }
+
     const resize = () => {
       const { width, height } = wrapper.getBoundingClientRect()
       if (!width || !height) return
@@ -240,6 +266,11 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false }: P
       clouds.rotation.y = earthRoot.rotation.y + (reduceMotion ? 0 : time * .0000025)
       satelliteAnchors[0].rotation.y = time * .000055 + scrollProgress * 2.4
       satelliteAnchors[1].rotation.y = -time * .00004 - scrollProgress * 1.8
+      if (astronautPivot) {
+        astronautPivot.position.x = 1.84 + (reduceMotion ? 0 : Math.sin(time * .00023) * .1)
+        astronautPivot.position.y = 1.03 + (reduceMotion ? 0 : Math.sin(time * .00019 + 1.4) * .075)
+        astronautPivot.rotation.set(reduceMotion ? 0 : Math.sin(time * .00027) * .13, reduceMotion ? 0 : time * .00011, reduceMotion ? 0 : Math.sin(time * .0002 + .7) * .2)
+      }
       const zoom = enableScrollZoom ? zoomTargetRef.current : 6.05 - Math.sin(scrollProgress * Math.PI) * .3 - scrollProgress * .14
       camera.position.z = THREE.MathUtils.damp(camera.position.z, zoom, 3.4, delta / 1000)
       camera.position.y = THREE.MathUtils.damp(camera.position.y, .02 + scrollProgress * .1, 3, delta / 1000)
