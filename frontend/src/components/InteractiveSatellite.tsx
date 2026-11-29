@@ -66,11 +66,6 @@ export function InteractiveSatellite() {
       scene.add(object)
     }, undefined, () => wrapper.classList.add('satellite-model-fallback'))
 
-    const handleWheel = (event: WheelEvent) => {
-      event.preventDefault()
-      controlsRef.current.zoom = THREE.MathUtils.clamp(controlsRef.current.zoom + event.deltaY * .0045, 4.4, 10)
-    }
-    wrapper.addEventListener('wheel', handleWheel, { passive: false })
     const resize = () => {
       const { width, height } = wrapper.getBoundingClientRect()
       if (!width || !height) return
@@ -107,7 +102,6 @@ export function InteractiveSatellite() {
     return () => {
       disposed = true
       cancelAnimationFrame(frame)
-      wrapper.removeEventListener('wheel', handleWheel)
       observer.disconnect()
       visibilityObserver.disconnect()
       scene.traverse((item) => {
@@ -131,7 +125,7 @@ export function InteractiveSatellite() {
       ref={canvasRef}
       className="interactive-satellite-canvas"
       role="img"
-      aria-label="Interactive NASA GOES three-dimensional spacecraft model. Drag to rotate; scroll to zoom; use arrow keys to rotate."
+      aria-label="Interactive NASA GOES three-dimensional spacecraft model. Drag or use arrow keys to rotate; use the visible buttons to zoom."
       tabIndex={0}
       onPointerDown={(event) => {
         const state = controlsRef.current
@@ -163,7 +157,7 @@ export function InteractiveSatellite() {
       <button onClick={() => zoomBy(.55)} aria-label="Zoom out spacecraft model" title="Zoom out"><ZoomOut size={14} /></button>
       <button onClick={resetView} aria-label="Reset spacecraft view" title="Reset view"><RotateCcw size={13} /></button>
     </div>
-    <span className="satellite-model-caption">DRAG TO ROTATE <i /> SCROLL TO ZOOM <i /> GOES · NASA 3D MODEL · NOT TO SCALE</span>
+    <span className="satellite-model-caption">DRAG TO ROTATE <i /> BUTTONS TO ZOOM <i /> GOES · NASA 3D MODEL · NOT TO SCALE</span>
   </div>
 }
 

@@ -122,15 +122,31 @@ export function LandingPage({ health, onEnter }: Props) {
         </div>
       </section>
 
-      <section className="satellite-exhibit" id="satellite-exhibit" aria-label="GOES spacecraft 3D model">
-        <div className="satellite-exhibit-stage">
-          <div className="satellite-exhibit-orbit satellite-exhibit-orbit-a" aria-hidden="true" />
-          <div className="satellite-exhibit-orbit satellite-exhibit-orbit-b" aria-hidden="true" />
-          <Suspense fallback={<div className="satellite-exhibit-loading">Loading GOES spacecraft model…</div>}>
-            <InteractiveSatellite />
-          </Suspense>
-          <div className="satellite-exhibit-index"><span>OBJECT / 01</span><i /><strong>GOES SPACECRAFT</strong></div>
-          <span className="satellite-exhibit-note">INTERACTIVE 3D MODEL · NO LIVE TELEMETRY · NOT TO SCALE</span>
+      <section className="satellite-exhibit" id="satellite-exhibit" aria-label="Satellite imagery and sensor types">
+        <div className="satellite-exhibit-layout">
+          <div className="satellite-exhibit-stage" aria-label="Interactive GOES spacecraft model">
+            <Suspense fallback={<div className="satellite-exhibit-loading">Loading GOES spacecraft model…</div>}>
+              <InteractiveSatellite />
+            </Suspense>
+            <span className="satellite-model-id">GOES SPACECRAFT · ILLUSTRATIVE MODEL</span>
+          </div>
+          <div className="sentinel-copy">
+            <span className="sentinel-kicker">TWO SENSORS · DIFFERENT SIGNALS</span>
+            <h2>One planet.<br /><em>Two ways to see it.</em></h2>
+            <div className="sentinel-sensor-list">
+              <article>
+                <span className="sentinel-number">01 / RADAR</span>
+                <h3>Sentinel-1</h3>
+                <p>C-band synthetic aperture radar observes the surface day or night, through clouds. Useful for mapping floods and tracking surface change.</p>
+              </article>
+              <article>
+                <span className="sentinel-number">02 / OPTICAL</span>
+                <h3>Sentinel-2</h3>
+                <p>Thirteen multispectral bands reveal land, vegetation and water. Cloud cover can obscure the surface in optical imagery.</p>
+              </article>
+            </div>
+            <p className="sentinel-model-note">The 3D model is GOES, not a Sentinel spacecraft. The Sentinel descriptions refer to imagery used in Earth observation.</p>
+          </div>
         </div>
       </section>
       <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} />
