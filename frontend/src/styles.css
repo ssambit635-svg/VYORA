@@ -2822,3 +2822,72 @@ body { background:#050505; }
  .hero-ai-sweep { animation:none; display:none; }
  .hero-video-overlays.is-ai-scene .hero-ai-grid { opacity:0; }
 }
+
+/* Static, crisp scene cards: only the frame changes, on a four-second beat. */
+.hero-scene-images { position:absolute; z-index:0; inset:0; overflow:hidden; background:#05070a; }
+.hero-background-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0; transform:none; filter:contrast(1.08) saturate(1.06) brightness(.9); transition:opacity .8s ease; }
+.hero-background-image.is-active { opacity:1; }
+.hero-video-overlays { background:linear-gradient(90deg,rgba(3,3,3,.82) 0%,rgba(3,3,3,.64) 25%,rgba(3,3,3,.3) 52%,rgba(3,3,3,.08) 82%,rgba(3,3,3,.12) 100%),linear-gradient(0deg,rgba(0,0,0,.4),transparent 32%,transparent 75%,rgba(0,0,0,.16)); }
+.hero-ai-grid { background-size:52px 52px; }
+.hero-video-overlays.is-ai-scene .hero-ai-grid { opacity:.19; }
+.hero-ai-sweep { display:none; }
+@media(max-width:760px) {
+ .hero-background-image { object-position:67% center; }
+ .hero-video-overlays { background:linear-gradient(90deg,rgba(3,3,3,.79),rgba(3,3,3,.56) 62%,rgba(3,3,3,.18)),linear-gradient(0deg,rgba(0,0,0,.38),transparent 45%); }
+}
+
+/* The Earth becomes the centerpiece, with a quiet deep-space field around it. */
+.landing-earth-section { display:block; min-height:100svh; padding:88px 24px 68px; border-color:#17212a; isolation:isolate; background:radial-gradient(ellipse at 50% 42%,#0a1822 0%,#060c13 42%,#030609 100%); }
+.earth-section-sky { position:absolute; z-index:-1; inset:0; overflow:hidden; pointer-events:none; background-image:radial-gradient(1px 1px at 7% 14%,#e8f6ffba 48%,transparent 100%),radial-gradient(1.3px 1.3px at 22% 71%,#d9efff8f 48%,transparent 100%),radial-gradient(1px 1px at 31% 28%,#e8f6ff8c 48%,transparent 100%),radial-gradient(1.4px 1.4px at 76% 18%,#ffffffa6 48%,transparent 100%),radial-gradient(1px 1px at 89% 64%,#c9e8ffad 48%,transparent 100%),radial-gradient(1px 1px at 62% 79%,#ffffff8f 48%,transparent 100%),radial-gradient(1.2px 1.2px at 43% 9%,#e8f6ff87 48%,transparent 100%),radial-gradient(1px 1px at 94% 32%,#ffffff8f 48%,transparent 100%); background-size:360px 300px,420px 390px,510px 410px,470px 360px,380px 430px,570px 480px,440px 370px,620px 520px; opacity:.7; }
+.earth-section-sky:before,.earth-section-sky:after { content:""; position:absolute; inset:-15%; background:radial-gradient(ellipse at 50% 50%,transparent 0 40%,rgba(45,102,132,.08) 58%,transparent 75%); }
+.earth-section-sky:after { opacity:.4; background:radial-gradient(ellipse at 18% 23%,rgba(76,121,148,.16),transparent 28%),radial-gradient(ellipse at 81% 72%,rgba(43,100,130,.12),transparent 30%); }
+.earth-section-content { position:relative; z-index:1; display:flex; min-height:calc(100svh - 156px); flex-direction:column; align-items:center; justify-content:center; }
+.earth-section-visual { position:relative; width:min(76vw,600px); height:min(57vh,570px); min-height:350px; margin:0 auto -18px; background:transparent; }
+.earth-section-visual:before { inset:9%; border-color:rgba(146,205,230,.08); box-shadow:0 0 75px rgba(50,134,172,.1),inset 0 0 75px rgba(50,134,172,.04); }
+.earth-section-visual .interactive-earth { inset:0; }
+.earth-section-copy { max-width:760px; text-align:center; }
+.earth-section-copy .section-kicker { color:#94b7c5; font:8px ui-monospace,monospace; letter-spacing:.22em; }
+.earth-section-copy h2 { max-width:760px; margin:15px auto 13px; color:#f2f3ee; font:400 clamp(36px,5.2vw,64px)/1.04 "Space Grotesk",Eurostile,Inter,sans-serif; letter-spacing:.035em; text-wrap:balance; }
+.earth-section-copy h2 em { color:#b9d0d9; font-style:normal; }
+.earth-section-copy>p { max-width:570px; margin:0 auto; color:#a6b5bb; font-family:Eurostile,Inter,"Space Grotesk",sans-serif; font-size:12px; line-height:1.8; }
+.earth-section-credits { display:flex; flex-wrap:wrap; justify-content:center; gap:12px 24px; margin-top:20px; color:#8398a1; font:7px Eurostile,Inter,ui-monospace,monospace; letter-spacing:.06em; }
+.earth-section-credits i { background:#76bed6; box-shadow:0 0 8px #54a6c5; }
+.earth-section-coordinates { right:50%; bottom:3%; transform:translateX(50%); color:#8fa9b4; }
+.earth-section-coordinates i { background:#4a8092; }
+.earth-meteor { position:absolute; display:block; width:2px; height:2px; border-radius:50%; opacity:0; background:#e6f8ff; box-shadow:0 0 5px 2px rgba(163,222,247,.6); transform:rotate(-35deg); }
+.earth-meteor:after { content:""; position:absolute; top:50%; right:1px; width:var(--meteor-tail,100px); height:1px; transform:translateY(-50%); transform-origin:right center; background:linear-gradient(90deg,transparent,rgba(143,211,239,.52)); }
+.earth-meteor-one { top:18%; left:71%; --meteor-tail:125px; animation:meteor-flight 7s 1s linear infinite; }
+.earth-meteor-two { top:36%; left:18%; --meteor-tail:85px; animation:meteor-flight 9s 4s linear infinite; }
+.earth-meteor-three { top:8%; left:42%; --meteor-tail:105px; animation:meteor-flight 8s 2.7s linear infinite; }
+.earth-meteor-four { top:65%; left:82%; --meteor-tail:115px; animation:meteor-flight 10s 6s linear infinite; }
+.earth-meteor-five { top:78%; left:29%; --meteor-tail:72px; animation:meteor-flight 11s 5s linear infinite; }
+@keyframes meteor-flight { 0%,72% { opacity:0; transform:translate3d(0,0,0) rotate(-35deg); } 76% { opacity:.85; } 100% { opacity:0; transform:translate3d(-210px,145px,0) rotate(-35deg); } }
+.earth-astronaut { position:absolute; z-index:2; top:22%; right:max(13%,calc((100vw - 1050px)/2)); width:72px; filter:drop-shadow(0 7px 18px rgba(105,197,225,.26)); animation:astronaut-drift 13s ease-in-out infinite; pointer-events:none; }
+.earth-astronaut svg { display:block; width:100%; overflow:visible; }
+@keyframes astronaut-drift { 0%,100% { transform:translate3d(0,0,0) rotate(-9deg); } 30% { transform:translate3d(10px,-14px,0) rotate(8deg); } 62% { transform:translate3d(-4px,8px,0) rotate(16deg); } 82% { transform:translate3d(-12px,-6px,0) rotate(-5deg); } }
+@media(max-width:760px) {
+ .landing-earth-section { min-height:100svh; padding:78px 20px 55px; }
+ .earth-section-content { min-height:calc(100svh - 133px); }
+ .earth-section-visual { width:min(100vw,520px); height:min(49vh,440px); min-height:300px; margin-bottom:-8px; }
+ .earth-section-copy { width:min(100%,600px); }
+ .earth-section-copy h2 { font-size:clamp(37px,8vw,50px); }
+ .earth-section-copy>p { max-width:440px; font-size:11px; }
+ .earth-section-credits { gap:10px 15px; font-size:6px; }
+ .earth-astronaut { top:18%; right:9%; width:58px; }
+ .earth-section-coordinates { bottom:1%; font-size:6px; white-space:nowrap; }
+}
+@media(max-width:480px) {
+ .landing-earth-section { padding:76px 16px 42px; }
+ .earth-section-content { min-height:calc(100svh - 118px); }
+ .earth-section-visual { width:112vw; height:43vh; min-height:270px; margin-bottom:0; }
+ .earth-section-copy h2 { margin-top:11px; font-size:36px; letter-spacing:.005em; }
+ .earth-section-copy>p { font-size:10px; }
+ .earth-section-credits { flex-direction:column; align-items:center; margin-top:15px; }
+ .earth-astronaut { top:14%; right:7%; width:48px; }
+ .earth-section-sky { opacity:.58; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .earth-astronaut,.earth-meteor { animation:none !important; }
+ .earth-astronaut { transform:rotate(-8deg); }
+ .hero-background-image { transition:none; }
+}
