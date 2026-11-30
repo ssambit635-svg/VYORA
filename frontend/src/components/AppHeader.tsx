@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, BookOpen, LayoutDashboard, LogOut, Menu, Radar, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { TextGenerateEffect } from './TextGenerateEffect'
 
@@ -13,36 +13,40 @@ interface Props {
   onEnter?: () => void
   onBack?: () => void
   onSignOut?: () => void
+  onOpenStatus?: () => void
 }
 
-const navigation: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'analyse', label: 'Analyse', icon: Radar },
-  { id: 'scenes', label: 'Scenes', icon: BookOpen },
-  { id: 'method', label: 'Method', icon: Activity },
+const navigation: { id: Page; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'analyse', label: 'Analyse' },
+  { id: 'scenes', label: 'Scenes' },
+  { id: 'method', label: 'Method' },
 ]
 
-export function AppHeader({ signedIn, access = false, animateText = false, activePage, onNavigate, onEnter, onBack, onSignOut }: Props) {
+export function AppHeader({ signedIn, access = false, animateText = false, activePage, onNavigate, onEnter, onBack, onSignOut, onOpenStatus }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [exploreOpen, setExploreOpen] = useState(false)
   const text = (value: string) => animateText ? <TextGenerateEffect>{value}</TextGenerateEffect> : value
+
   return (
     <header className={`app-header ${!signedIn && !access ? 'landing-header' : ''}`}>
       <div className="app-header-inner">
         <a className="wordmark" href={signedIn ? '#overview' : '#home'} onClick={(event) => {
-          if (signedIn) { event.preventDefault(); onNavigate?.('overview') }
+          if (signedIn) { event.preventDefault(); onNavigate?.('overview'); setMenuOpen(false) }
         }} aria-label="Vyora home">
-          <img className="wordmark-image" src="/assets/vyora-brand.png" alt="Vyora" />
+          <img className="nav-logo-mark" src="/assets/vyora-icon.png" alt="" />
         </a>
 
         {signedIn ? (
           <>
-            <nav className={`workspace-nav ${menuOpen ? 'open' : ''}`} aria-label="Workspace navigation">
-              {navigation.map(({ id, label, icon: Icon }) => <button
+            <nav className={`workspace-nav nav-pill ${menuOpen ? 'open' : ''}`} aria-label="Workspace navigation">
+              {navigation.map(({ id, label }) => <button
                 key={id}
-                className={activePage === id ? 'active' : ''}
+                className={`nav-pill-item ${activePage === id ? 'nav-pill-active' : ''}`}
                 onClick={() => { onNavigate?.(id); setMenuOpen(false) }}
                 aria-current={activePage === id ? 'page' : undefined}
-              ><Icon size={15} /><span>{text(label)}</span></button>)}
+              >{text(label)}</button>)}
+              <button className="nav-pill-item" onClick={() => { onOpenStatus?.(); setMenuOpen(false) }}>{text('Status')}</button>
             </nav>
             <div className="header-actions">
               <div className="profile-control">
@@ -50,19 +54,35 @@ export function AppHeader({ signedIn, access = false, animateText = false, activ
                 <span className="profile-label"><strong>Demo analyst</strong><small>Local session</small></span>
                 <button className="signout-button" onClick={onSignOut} aria-label="Exit demo workspace"><LogOut size={15} /><span>Exit</span></button>
               </div>
-              <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}>
+              <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
                 {menuOpen ? <X size={19} /> : <Menu size={19} />}
               </button>
             </div>
           </>
         ) : access ? (
-          <button className="header-enter" onClick={onBack}>{text('Back to Vyora')}</button>
+          <nav className="nav-pill access-nav" aria-label="Site navigation">
+            <button className="nav-pill-item" onClick={onBack}>{text('Back to Vyora')}</button>
+          </nav>
         ) : (
           <>
-            <nav className="public-nav" aria-label="Main navigation">
-              <a className="landing-nav-active" href="#home">{text('Home')}</a><a href="#earth-model">{text('Earth')}</a><a href="#satellite-exhibit">{text('GOES 3D')}</a>
+            <nav className={`public-nav nav-pill ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
+              <div className="nav-explore">
+                <button className={`nav-pill-item nav-pill-active ${exploreOpen ? 'is-open' : ''}`} type="button" onClick={() => setExploreOpen(!exploreOpen)} aria-expanded={exploreOpen}>
+                  {text('Explore')} <ChevronDown size={13} aria-hidden="true" />
+                </button>
+                {exploreOpen && <div className="nav-dropdown">
+                  <a href="#earth-model" onClick={() => { setExploreOpen(false); setMenuOpen(false) }}>{text('Interactive Earth')}</a>
+                  <a href="#satellite-exhibit" onClick={() => { setExploreOpen(false); setMenuOpen(false) }}>{text('GOES spacecraft model')}</a>
+                  <a href="#capabilities-title" onClick={() => { setExploreOpen(false); setMenuOpen(false) }}>{text('Workspace capabilities')}</a>
+                </div>}
+              </div>
+              <a className="nav-pill-item" href="#trust-title" onClick={() => setMenuOpen(false)}>{text('Trust & limits')}</a>
+              <button className="nav-pill-item" type="button" onClick={() => { onOpenStatus?.(); setMenuOpen(false) }}>{text('Status')}</button>
+              <button className="nav-pill-item nav-pill-cta" type="button" onClick={onEnter}>{text('Workspace')} <ArrowRight size={13} aria-hidden="true" /></button>
             </nav>
-            <button className="header-enter" onClick={onEnter}>{text('Enter workspace')} <ArrowRight size={15} /></button>
+            <button className="mobile-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
+              {menuOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
           </>
         )}
       </div>

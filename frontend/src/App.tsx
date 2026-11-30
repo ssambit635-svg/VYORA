@@ -132,6 +132,7 @@ export default function App() {
           onEnter={() => setScreen('access')}
           onBack={() => screen === 'status' ? returnFromStatus() : setScreen('landing')}
           onSignOut={exitDemo}
+          onOpenStatus={openStatus}
         />
 
         {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}

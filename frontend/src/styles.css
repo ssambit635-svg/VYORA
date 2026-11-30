@@ -3208,3 +3208,121 @@ html,body,#root { width:100%; min-width:320px; margin:0; }
 @media(prefers-reduced-motion:reduce) {
   .text-generate-word { opacity:1; filter:none; transform:none; transition:none; }
 }
+
+/* Compact capsule navigation, adapted to Vyora's actual pages and purple mark. */
+.app-header-inner {
+  display:flex;
+  grid-template-columns:none;
+  justify-content:flex-start;
+  gap:12px;
+  min-height:70px;
+}
+.wordmark { display:grid; flex:none; width:38px; height:38px; place-items:center; }
+.nav-logo-mark { display:block; width:34px; height:34px; object-fit:contain; }
+.nav-pill {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:3px;
+  min-height:46px;
+  padding:5px;
+  border:1px solid #28282e;
+  border-radius:999px;
+  background:rgba(20,20,23,.94);
+  box-shadow:0 5px 18px rgba(0,0,0,.18);
+}
+.nav-pill-item {
+  display:inline-flex;
+  min-height:34px;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:0 14px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:#c0c0c6;
+  font:500 11px/1 Inter,sans-serif;
+  white-space:nowrap;
+  transition:background .18s ease,color .18s ease;
+  cursor:pointer;
+}
+.nav-pill-item:hover { background:rgba(255,255,255,.07); color:#fff; }
+.nav-pill-item.nav-pill-active { background:#d8c7fa; color:#211a2b; }
+.nav-pill-item.nav-pill-active:hover { background:#e4d9ff; color:#17111f; }
+.nav-pill-cta { color:#f0eafb; }
+.landing-header .public-nav a.nav-pill-item { min-height:34px; padding:0 14px; border-radius:999px; background:transparent; color:#c0c0c6; }
+.landing-header .public-nav a.nav-pill-item:hover { background:rgba(255,255,255,.07); color:#fff; }
+.workspace-nav .nav-pill-item { min-height:34px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:#c0c0c6; }
+.workspace-nav .nav-pill-item:hover { background:rgba(255,255,255,.07); color:#fff; }
+.nav-explore { position:relative; display:flex; }
+.nav-dropdown {
+  position:absolute;
+  z-index:55;
+  top:calc(100% + 11px);
+  left:0;
+  display:grid;
+  min-width:224px;
+  gap:3px;
+  padding:7px;
+  border:1px solid #303038;
+  border-radius:14px;
+  background:#121216;
+  box-shadow:0 16px 42px rgba(0,0,0,.42);
+}
+.nav-dropdown a {
+  display:flex;
+  min-height:37px;
+  align-items:center;
+  padding:0 11px;
+  border-radius:8px;
+  color:#d2d2d8;
+  font-size:11px;
+  transition:background .16s,color .16s;
+}
+.nav-dropdown a:hover { background:#222127; color:#fff; }
+.header-actions { display:flex; align-items:center; gap:12px; margin-left:auto; }
+.header-actions .mobile-menu-button { display:none; }
+.access-nav { margin-left:0; }
+.app-shell[data-theme="light"] .nav-pill { border-color:#ddd9e4; background:rgba(249,248,252,.94); }
+.app-shell[data-theme="light"] .nav-pill-item { color:#54515b; }
+.app-shell[data-theme="light"] .nav-pill-item:hover { background:rgba(35,29,46,.07); color:#201b27; }
+.app-shell[data-theme="light"] .nav-pill-item.nav-pill-active { background:#d8c7fa; color:#211a2b; }
+.app-shell[data-theme="light"] .landing-header .public-nav a.nav-pill-item { color:#54515b; }
+.app-shell[data-theme="light"] .landing-header .public-nav a.nav-pill-item:hover { background:rgba(35,29,46,.07); color:#201b27; }
+.app-shell[data-theme="light"] .nav-dropdown { border-color:#ddd9e4; background:#fbfaff; }
+.app-shell[data-theme="light"] .nav-dropdown a { color:#3c3942; }
+.app-shell[data-theme="light"] .nav-dropdown a:hover { background:#eee9f7; color:#211a2b; }
+@media(max-width:820px) {
+  .app-header-inner { min-height:64px; gap:9px; }
+  .wordmark { width:34px; height:34px; }
+  .nav-logo-mark { width:31px; height:31px; }
+  .header-actions .mobile-menu-button,.app-header-inner > .mobile-menu-button { display:grid; }
+  .header-actions { margin-left:auto; }
+  .public-nav,.workspace-nav {
+    position:absolute;
+    z-index:50;
+    top:calc(100% + 7px);
+    right:clamp(14px,4vw,26px);
+    left:clamp(14px,4vw,26px);
+    display:none;
+    align-items:stretch;
+    flex-direction:column;
+    gap:4px;
+    padding:9px;
+    border-radius:17px;
+    background:#121216;
+    box-shadow:0 16px 42px rgba(0,0,0,.48);
+  }
+  .public-nav.open,.workspace-nav.open { display:flex; }
+  .nav-pill-item { width:100%; justify-content:flex-start; padding-right:13px; padding-left:13px; }
+  .nav-pill-item.nav-pill-active { justify-content:space-between; }
+  .nav-explore { display:block; }
+  .nav-explore>.nav-pill-item { justify-content:space-between; }
+  .nav-dropdown { position:static; min-width:0; margin:4px 2px 2px; box-shadow:none; }
+  .workspace-nav button { justify-content:flex-start; }
+  .workspace-nav button.nav-pill-active { justify-content:flex-start; }
+  .profile-label,.signout-button { display:none; }
+  .profile-control { gap:0; }
+  .app-shell[data-theme="light"] .public-nav,.app-shell[data-theme="light"] .workspace-nav { background:#fbfaff; }
+}
