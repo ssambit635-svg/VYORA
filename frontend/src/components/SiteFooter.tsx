@@ -32,8 +32,7 @@ export function SiteFooter({ workspace = false, statusPage = false, onNavigate, 
             onClick={workspace ? (event) => { event.preventDefault(); onNavigate?.('overview') } : statusPage ? (event) => { event.preventDefault(); onBackHome?.() } : undefined}
             aria-label="Vyora home"
           >
-            <span className="simple-footer-mark" aria-hidden="true">V</span>
-            <span>Vyora</span>
+            <img src="/assets/vyora-footer-mark.png" alt="Vyora" />
           </a>
           <p>© {new Date().getFullYear()} Vyora. All rights reserved.</p>
         </div>
