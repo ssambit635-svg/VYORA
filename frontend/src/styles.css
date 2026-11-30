@@ -3036,11 +3036,11 @@ body { background:#050505; }
   background:linear-gradient(180deg,#1b1b1b 10%,#121212 66%,#0b0c0d 100%);
   background-clip:text;
   color:transparent;
-  font:700 34vw/.78 "Space Grotesk",Inter,sans-serif;
-  letter-spacing:-.05em;
+  font:700 13vw/.82 "Space Grotesk",Inter,sans-serif;
+  letter-spacing:-.045em;
   text-align:center;
   white-space:nowrap;
-  transform:translateX(-50%);
+  transform:translateX(-50%) scaleX(2.6);
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
   user-select:none;
@@ -3185,3 +3185,12 @@ body { background:#05060a; }
 @media(prefers-reduced-motion:reduce) {
   .cosmic-background { opacity:.42; }
 }
+
+/* Full-bleed layout: no outer frame, with breathing room kept inside the content. */
+html,body,#root { width:100%; min-width:320px; margin:0; }
+.app-shell,.app-shell-content { width:100%; max-width:none; margin:0; border:0; border-radius:0; }
+.app-header-inner { width:100%; max-width:none; padding-right:clamp(16px,3vw,48px); padding-left:clamp(16px,3vw,48px); }
+.public-page,.workspace-page { width:100%; max-width:none; }
+.workspace-page { padding-right:clamp(16px,3vw,48px); padding-left:clamp(16px,3vw,48px); }
+.simple-footer-content { width:100%; max-width:none; }
+.site-footer.simple-site-footer { padding-right:clamp(16px,3vw,48px); padding-left:clamp(16px,3vw,48px); }
