@@ -126,6 +126,7 @@ export default function App() {
         <AppHeader
           signedIn={screen === 'workspace'}
           access={screen === 'access' || screen === 'status'}
+          animateText={screen === 'landing'}
           activePage={page}
           onNavigate={setPage}
           onEnter={() => setScreen('access')}
