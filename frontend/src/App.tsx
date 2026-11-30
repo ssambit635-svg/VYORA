@@ -2,6 +2,7 @@ import { ArrowRight, CircleAlert, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { fetchHealth, fetchScenes, runInference } from './api/client'
 import { AppHeader } from './components/AppHeader'
+import { CosmicBackground } from './components/CosmicBackground'
 import { DemoAccessPage } from './components/DemoAccessPage'
 import { LandingPage } from './components/LandingPage'
 import { MethodSection } from './components/MethodSection'
@@ -120,62 +121,65 @@ export default function App() {
 
   return (
     <div className="app-shell" data-theme={theme}>
-      <AppHeader
-        signedIn={screen === 'workspace'}
-        access={screen === 'access' || screen === 'status'}
-        activePage={page}
-        onNavigate={setPage}
-        onEnter={() => setScreen('access')}
-        onBack={() => screen === 'status' ? returnFromStatus() : setScreen('landing')}
-        onSignOut={exitDemo}
-      />
+      <CosmicBackground />
+      <div className="app-shell-content">
+        <AppHeader
+          signedIn={screen === 'workspace'}
+          access={screen === 'access' || screen === 'status'}
+          activePage={page}
+          onNavigate={setPage}
+          onEnter={() => setScreen('access')}
+          onBack={() => screen === 'status' ? returnFromStatus() : setScreen('landing')}
+          onSignOut={exitDemo}
+        />
 
-      {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
-      {screen === 'access' && <DemoAccessPage onContinue={enterDemo} onBack={() => setScreen('landing')} />}
-      {screen === 'status' && <>
-        <StatusPage onBack={returnFromStatus} />
-        <SiteFooter statusPage runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} onBackHome={returnHomeFromStatus} onEnter={() => setScreen('access')} />
-      </>}
-      {screen === 'workspace' && <>
-        {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}
-        {page === 'scenes' && <SceneLibraryPage scenes={scenes} onAnalyse={chooseScene} />}
-        {page === 'method' && <div className="workspace-method"><div className="workspace-page method-intro"><span className="section-kicker">METHOD & LIMITS</span><h1>Every step stays inspectable.</h1><p>Read how this prototype handles inputs, consistency cues and the boundaries of its outputs.</p></div><MethodSection health={health} /></div>}
-        {page === 'analyse' && <main className="workspace-page analysis-page">
-          <div className="page-title-row analysis-title">
-            <div><span className="section-kicker">ANALYSIS WORKSPACE</span><h1>Compare the signal with its estimate.</h1><p>Keep the source visible. Treat the output as an estimate, not ground truth or a hazard alert.</p></div>
-            {health && <span className={`analysis-mode ${health.is_ai_inference ? 'model' : ''}`}>{health.is_ai_inference ? 'CHECKPOINT INFERENCE' : 'DEVELOPMENT MODE'}</span>}
-          </div>
-          <div className="analysis-grid">
-            <div className="analysis-input-column">
-              {!pngPrototype && <>
-                <section className="selected-input-panel data-card">
-                  <span className="card-eyebrow">SCENE INPUT</span>
-                  <strong>{scenes.find((scene) => scene.id === selectedScene)?.name ?? 'No scene selected'}</strong>
-                  <p>{scenes.find((scene) => scene.id === selectedScene)?.description ?? 'Choose a prepared scene from the Scenes tab, or upload an image below.'}</p>
-                  <button className="text-link" onClick={() => setPage('scenes')}>Open scene library <ArrowRight size={14} /></button>
-                </section>
-                <div className="or-divider"><span>OR UPLOAD</span></div>
-              </>}
-              <UploadDropzone file={file} onFile={(selected) => { setFile(selected); if (selected) setError('') }} onError={setError} disabled={loading} pngPrototype={pngPrototype} />
-              {error && <div className="error-box" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
-              <button className="button-primary interpret-btn" onClick={interpret} disabled={loading || (!file && !selectedScene)}>
-                {loading ? 'Interpreting…' : 'Interpret scene'} <ArrowRight size={16} />
-              </button>
-              <p className="form-note">Uploaded bytes are processed in memory. No map coordinates are inferred from a PNG.</p>
+        {screen === 'landing' && <LandingPage health={health} onEnter={() => setScreen('access')} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
+        {screen === 'access' && <DemoAccessPage onContinue={enterDemo} onBack={() => setScreen('landing')} />}
+        {screen === 'status' && <>
+          <StatusPage onBack={returnFromStatus} />
+          <SiteFooter statusPage runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} onBackHome={returnHomeFromStatus} onEnter={() => setScreen('access')} />
+        </>}
+        {screen === 'workspace' && <>
+          {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}
+          {page === 'scenes' && <SceneLibraryPage scenes={scenes} onAnalyse={chooseScene} />}
+          {page === 'method' && <div className="workspace-method"><div className="workspace-page method-intro"><span className="section-kicker">METHOD & LIMITS</span><h1>Every step stays inspectable.</h1><p>Read how this prototype handles inputs, consistency cues and the boundaries of its outputs.</p></div><MethodSection health={health} /></div>}
+          {page === 'analyse' && <main className="workspace-page analysis-page">
+            <div className="page-title-row analysis-title">
+              <div><span className="section-kicker">ANALYSIS WORKSPACE</span><h1>Compare the signal with its estimate.</h1><p>Keep the source visible. Treat the output as an estimate, not ground truth or a hazard alert.</p></div>
+              {health && <span className={`analysis-mode ${health.is_ai_inference ? 'model' : ''}`}>{health.is_ai_inference ? 'CHECKPOINT INFERENCE' : 'DEVELOPMENT MODE'}</span>}
             </div>
-            <div className="analysis-output-column" ref={resultsRef}>
-              {loading ? <ProcessingState sourceName={file?.name ?? scenes.find((scene) => scene.id === selectedScene)?.name ?? 'Selected scene'} /> : result ? (
-                <ResultWorkspace result={result} onReset={() => { setResult(null); setFile(null) }} />
-              ) : <div className="analysis-empty data-card">
-                <div className="empty-mark"><Upload size={20} /></div><span className="card-eyebrow">READY WHEN YOU ARE</span><h2>Your result will appear here.</h2><p>Choose a scene or upload a supported image, then run one interpretation. Results and measured values appear in this panel.</p>
-                <div className="empty-hints"><span>Before / after</span><span>Consistency cue</span><span>PNG + JSON export</span></div>
-              </div>}
+            <div className="analysis-grid">
+              <div className="analysis-input-column">
+                {!pngPrototype && <>
+                  <section className="selected-input-panel data-card">
+                    <span className="card-eyebrow">SCENE INPUT</span>
+                    <strong>{scenes.find((scene) => scene.id === selectedScene)?.name ?? 'No scene selected'}</strong>
+                    <p>{scenes.find((scene) => scene.id === selectedScene)?.description ?? 'Choose a prepared scene from the Scenes tab, or upload an image below.'}</p>
+                    <button className="text-link" onClick={() => setPage('scenes')}>Open scene library <ArrowRight size={14} /></button>
+                  </section>
+                  <div className="or-divider"><span>OR UPLOAD</span></div>
+                </>}
+                <UploadDropzone file={file} onFile={(selected) => { setFile(selected); if (selected) setError('') }} onError={setError} disabled={loading} pngPrototype={pngPrototype} />
+                {error && <div className="error-box" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
+                <button className="button-primary interpret-btn" onClick={interpret} disabled={loading || (!file && !selectedScene)}>
+                  {loading ? 'Interpreting…' : 'Interpret scene'} <ArrowRight size={16} />
+                </button>
+                <p className="form-note">Uploaded bytes are processed in memory. No map coordinates are inferred from a PNG.</p>
+              </div>
+              <div className="analysis-output-column" ref={resultsRef}>
+                {loading ? <ProcessingState sourceName={file?.name ?? scenes.find((scene) => scene.id === selectedScene)?.name ?? 'Selected scene'} /> : result ? (
+                  <ResultWorkspace result={result} onReset={() => { setResult(null); setFile(null) }} />
+                ) : <div className="analysis-empty data-card">
+                  <div className="empty-mark"><Upload size={20} /></div><span className="card-eyebrow">READY WHEN YOU ARE</span><h2>Your result will appear here.</h2><p>Choose a scene or upload a supported image, then run one interpretation. Results and measured values appear in this panel.</p>
+                  <div className="empty-hints"><span>Before / after</span><span>Consistency cue</span><span>PNG + JSON export</span></div>
+                </div>}
+              </div>
             </div>
-          </div>
-        </main>}
-      </>}
+          </main>}
+        </>}
 
-      {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
+        {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
+      </div>
     </div>
   )
 }
