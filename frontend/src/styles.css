@@ -3159,3 +3159,28 @@ body { background:#050505; }
 @media(prefers-reduced-motion:reduce) {
   .status-refreshing,.status-service-state.state-checking svg { animation:none !important; }
 }
+
+/* One quiet starfield across every route; content stays layered above it. */
+body { background:#05060a; }
+.app-shell { position:relative; isolation:isolate; background:transparent !important; }
+.app-shell-content { position:relative; z-index:1; min-height:100vh; }
+.cosmic-background { position:fixed; z-index:0; inset:0; display:block; width:100%; height:100%; pointer-events:none; opacity:.62; }
+.app-shell[data-theme="light"] .cosmic-background { opacity:.34; filter:invert(1); }
+.app-header,.landing-header { background:rgba(7,8,11,.84) !important; backdrop-filter:blur(10px); }
+.journey-sticky { background:rgba(7,8,11,.76) !important; }
+.landing-earth-section { background:rgba(2,3,6,.78) !important; }
+.landing-manifesto,.landing-scene-section,.feature-workflow,.landing-trust,.landing-final-cta,.landing-capabilities,.landing-trust-section {
+  background-color:rgba(6,7,10,.78) !important;
+  background-image:none !important;
+}
+.site-footer.simple-site-footer { background:rgba(8,8,9,.9); }
+.app-shell[data-theme="light"] { background:transparent !important; }
+.app-shell[data-theme="light"] .app-header,.app-shell[data-theme="light"] .landing-header { background:rgba(244,243,238,.84) !important; }
+.app-shell[data-theme="light"] .landing-capabilities,.app-shell[data-theme="light"] .landing-trust-section,.app-shell[data-theme="light"] .landing-final-cta,.app-shell[data-theme="light"] .landing-manifesto,.app-shell[data-theme="light"] .landing-scene-section,.app-shell[data-theme="light"] .feature-workflow,.app-shell[data-theme="light"] .public-limits,.app-shell[data-theme="light"] .workspace-page,.app-shell[data-theme="light"] .workspace-method,.app-shell[data-theme="light"] .access-page,.app-shell[data-theme="light"] .overview-page,.app-shell[data-theme="light"] .scene-library-page,.app-shell[data-theme="light"] .analysis-page {
+  background:rgba(239,238,233,.84) !important;
+}
+.app-shell[data-theme="light"] .landing-earth-section { background:rgba(239,238,233,.78) !important; }
+.app-shell[data-theme="light"] .site-footer.simple-site-footer { background:rgba(8,8,9,.92); }
+@media(prefers-reduced-motion:reduce) {
+  .cosmic-background { opacity:.42; }
+}
