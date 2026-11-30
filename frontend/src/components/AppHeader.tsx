@@ -1,11 +1,13 @@
 import { Activity, ArrowRight, BookOpen, LayoutDashboard, LogOut, Menu, Radar, X } from 'lucide-react'
 import { useState } from 'react'
+import { TextGenerateEffect } from './TextGenerateEffect'
 
 type Page = 'overview' | 'analyse' | 'scenes' | 'method'
 
 interface Props {
   signedIn: boolean
   access?: boolean
+  animateText?: boolean
   activePage?: Page
   onNavigate?: (page: Page) => void
   onEnter?: () => void
@@ -20,8 +22,9 @@ const navigation: { id: Page; label: string; icon: typeof LayoutDashboard }[] = 
   { id: 'method', label: 'Method', icon: Activity },
 ]
 
-export function AppHeader({ signedIn, access = false, activePage, onNavigate, onEnter, onBack, onSignOut }: Props) {
+export function AppHeader({ signedIn, access = false, animateText = false, activePage, onNavigate, onEnter, onBack, onSignOut }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const text = (value: string) => animateText ? <TextGenerateEffect>{value}</TextGenerateEffect> : value
   return (
     <header className={`app-header ${!signedIn && !access ? 'landing-header' : ''}`}>
       <div className="app-header-inner">
@@ -39,7 +42,7 @@ export function AppHeader({ signedIn, access = false, activePage, onNavigate, on
                 className={activePage === id ? 'active' : ''}
                 onClick={() => { onNavigate?.(id); setMenuOpen(false) }}
                 aria-current={activePage === id ? 'page' : undefined}
-              ><Icon size={15} /><span>{label}</span></button>)}
+              ><Icon size={15} /><span>{text(label)}</span></button>)}
             </nav>
             <div className="header-actions">
               <div className="profile-control">
@@ -53,13 +56,13 @@ export function AppHeader({ signedIn, access = false, activePage, onNavigate, on
             </div>
           </>
         ) : access ? (
-          <button className="header-enter" onClick={onBack}>Back to Vyora</button>
+          <button className="header-enter" onClick={onBack}>{text('Back to Vyora')}</button>
         ) : (
           <>
             <nav className="public-nav" aria-label="Main navigation">
-              <a className="landing-nav-active" href="#home">Home</a><a href="#earth-model">Earth</a><a href="#satellite-exhibit">GOES 3D</a>
+              <a className="landing-nav-active" href="#home">{text('Home')}</a><a href="#earth-model">{text('Earth')}</a><a href="#satellite-exhibit">{text('GOES 3D')}</a>
             </nav>
-            <button className="header-enter" onClick={onEnter}>Enter workspace <ArrowRight size={15} /></button>
+            <button className="header-enter" onClick={onEnter}>{text('Enter workspace')} <ArrowRight size={15} /></button>
           </>
         )}
       </div>

@@ -6,6 +6,7 @@ import '@fontsource/space-grotesk/latin-600.css'
 import { ArrowDown, ArrowRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { Health } from '../types'
+import { TextGenerateEffect } from './TextGenerateEffect'
 import { SiteFooter } from './SiteFooter'
 import type { SiteTheme } from './SiteFooter'
 
@@ -117,20 +118,20 @@ export function LandingPage({ health, onEnter, theme, onToggleTheme, onOpenStatu
           <div className={`hero-video-overlays ${heroScene === 3 ? 'is-ai-scene' : ''}`} aria-hidden="true">
             <div className="hero-ai-grid" />
           </div>
-          <div className="hero-scene-label" aria-live="off"><span>SCENE 0{heroScene + 1} / 04</span><strong>{HERO_SCENES[heroScene]}</strong></div>
-          <div className="hero-visual-disclaimer">CINEMATIC CONCEPT SEQUENCE · NOT LIVE DATA</div>
+          <div className="hero-scene-label" aria-live="off"><span><TextGenerateEffect key={`scene-index-${heroScene}`}>{`SCENE 0${heroScene + 1} / 04`}</TextGenerateEffect></span><strong><TextGenerateEffect key={`scene-name-${heroScene}`}>{HERO_SCENES[heroScene]}</TextGenerateEffect></strong></div>
+          <div className="hero-visual-disclaimer"><TextGenerateEffect>CINEMATIC CONCEPT SEQUENCE · NOT LIVE DATA</TextGenerateEffect></div>
           <div className="journey-gridlines" aria-hidden="true" />
           <div className="journey-copy reveal-lines">
-            <span className="hero-overline"><i /> EARTH OBSERVATION · MADE REVIEWABLE</span>
-            <h1><span>Read the signal.</span><span>Keep the</span><span className="hero-accent">evidence.</span></h1>
-            <p>Satellite image interpretation with the source, model estimate and human review kept in the same frame.</p>
+            <span className="hero-overline"><i /> <TextGenerateEffect>EARTH OBSERVATION · MADE REVIEWABLE</TextGenerateEffect></span>
+            <h1><span><TextGenerateEffect>Read the signal.</TextGenerateEffect></span><span><TextGenerateEffect>Keep the</TextGenerateEffect></span><span className="hero-accent"><TextGenerateEffect>evidence.</TextGenerateEffect></span></h1>
+            <p><TextGenerateEffect>Satellite image interpretation with the source, model estimate and human review kept in the same frame.</TextGenerateEffect></p>
             <div className="journey-actions">
-              <button className="button-primary" onClick={onEnter}>Explore the workspace <ArrowRight size={16} /></button>
-              <a className="journey-method-link" href="#earth-model">Explore Earth <ArrowDown size={14} /></a>
+              <button className="button-primary" onClick={onEnter}><TextGenerateEffect>Explore the workspace</TextGenerateEffect> <ArrowRight size={16} /></button>
+              <a className="journey-method-link" href="#earth-model"><TextGenerateEffect>Explore Earth</TextGenerateEffect> <ArrowDown size={14} /></a>
             </div>
-            <div className="journey-footnote"><span>01 / 03</span><i /> LOCAL-FIRST IMAGE REVIEW</div>
+            <div className="journey-footnote"><span>01 / 03</span><i /> <TextGenerateEffect>LOCAL-FIRST IMAGE REVIEW</TextGenerateEffect></div>
           </div>
-          <div className="journey-scroll-indicator"><span>SCROLL TO EXPLORE</span><i /></div>
+          <div className="journey-scroll-indicator"><span><TextGenerateEffect>SCROLL TO EXPLORE</TextGenerateEffect></span><i /></div>
           <div className="journey-vignette" aria-hidden="true" />
         </div>
       </section>
@@ -139,43 +140,43 @@ export function LandingPage({ health, onEnter, theme, onToggleTheme, onOpenStatu
         <div className="earth-section-sky" aria-hidden="true"><div className="earth-starfield" /><ShootingStar /></div>
         <div className="earth-section-content">
           <div className="earth-section-visual">
-            {earthReady ? <Suspense fallback={<div className="earth-section-placeholder">Loading interactive Earth…</div>}><InteractiveEarth scrollStageRef={earthStageRef} showSatellites={false} /></Suspense> : <div className="earth-section-placeholder">3D Earth loads as you reach this section.</div>}
+            {earthReady ? <Suspense fallback={<div className="earth-section-placeholder"><TextGenerateEffect>Loading interactive Earth…</TextGenerateEffect></div>}><InteractiveEarth scrollStageRef={earthStageRef} showSatellites={false} /></Suspense> : <div className="earth-section-placeholder"><TextGenerateEffect>3D Earth loads as you reach this section.</TextGenerateEffect></div>}
           </div>
-          <div className="earth-section-copy"><h2><span>A closer look at</span><em>the whole Earth.</em></h2><p>Rotate the globe to explore the Earth in vivid detail.</p></div>
+          <div className="earth-section-copy"><h2><span><TextGenerateEffect>A closer look at</TextGenerateEffect></span><em><TextGenerateEffect>the whole Earth.</TextGenerateEffect></em></h2><p><TextGenerateEffect>Rotate the globe to explore the Earth in vivid detail.</TextGenerateEffect></p></div>
         </div>
       </section>
 
       <section className="satellite-exhibit" id="satellite-exhibit" aria-label="Satellite imagery and sensor types">
         <div className="satellite-exhibit-layout">
           <div className="satellite-exhibit-stage" aria-label="Interactive GOES spacecraft model">
-            <Suspense fallback={<div className="satellite-exhibit-loading">Loading GOES spacecraft model…</div>}>
+            <Suspense fallback={<div className="satellite-exhibit-loading"><TextGenerateEffect>Loading GOES spacecraft model…</TextGenerateEffect></div>}>
               <InteractiveSatellite />
             </Suspense>
           </div>
           <div className="sentinel-copy">
-            <span className="sentinel-kicker">TWO SENSORS · DIFFERENT SIGNALS</span>
-            <h2>One planet.<br /><em>Two ways to see it.</em></h2>
+            <span className="sentinel-kicker"><TextGenerateEffect>TWO SENSORS · DIFFERENT SIGNALS</TextGenerateEffect></span>
+            <h2><TextGenerateEffect>One planet.</TextGenerateEffect><br /><em><TextGenerateEffect>Two ways to see it.</TextGenerateEffect></em></h2>
             <div className="sentinel-sensor-list">
               <article>
-                <span className="sentinel-number">01 / RADAR</span>
-                <h3>Sentinel-1</h3>
-                <p>C-band synthetic aperture radar observes the surface day or night, through clouds. Useful for mapping floods and tracking surface change.</p>
+                <span className="sentinel-number"><TextGenerateEffect>01 / RADAR</TextGenerateEffect></span>
+                <h3><TextGenerateEffect>Sentinel-1</TextGenerateEffect></h3>
+                <p><TextGenerateEffect>C-band synthetic aperture radar observes the surface day or night, through clouds. Useful for mapping floods and tracking surface change.</TextGenerateEffect></p>
               </article>
               <article>
-                <span className="sentinel-number">02 / OPTICAL</span>
-                <h3>Sentinel-2</h3>
-                <p>Thirteen multispectral bands reveal land, vegetation and water. Cloud cover can obscure the surface in optical imagery.</p>
+                <span className="sentinel-number"><TextGenerateEffect>02 / OPTICAL</TextGenerateEffect></span>
+                <h3><TextGenerateEffect>Sentinel-2</TextGenerateEffect></h3>
+                <p><TextGenerateEffect>Thirteen multispectral bands reveal land, vegetation and water. Cloud cover can obscure the surface in optical imagery.</TextGenerateEffect></p>
               </article>
             </div>
-            <p className="sentinel-model-note">The 3D model is GOES, not a Sentinel spacecraft. The Sentinel descriptions refer to imagery used in Earth observation.</p>
+            <p className="sentinel-model-note"><TextGenerateEffect>The 3D model is GOES, not a Sentinel spacecraft. The Sentinel descriptions refer to imagery used in Earth observation.</TextGenerateEffect></p>
           </div>
         </div>
       </section>
 
       <section className="landing-capabilities" aria-labelledby="capabilities-title">
         <div className="capabilities-heading">
-          <h2 id="capabilities-title">CLICK A VYORA CAPABILITY TO START EXPLORING</h2>
-          <span>ILLUSTRATIVE THUMBNAILS</span>
+          <h2 id="capabilities-title"><TextGenerateEffect>CLICK A VYORA CAPABILITY TO START EXPLORING</TextGenerateEffect></h2>
+          <span><TextGenerateEffect>ILLUSTRATIVE THUMBNAILS</TextGenerateEffect></span>
         </div>
         <div className="capability-rail">
           {CAPABILITIES.map((capability) => <button
@@ -185,33 +186,33 @@ export function LandingPage({ health, onEnter, theme, onToggleTheme, onOpenStatu
             aria-label={`${capability.title}. ${capability.description} Open the Vyora workspace.`}
           >
             <img src={capability.image} alt={capability.alt} loading="lazy" decoding="async" />
-            <span className="capability-card-copy"><strong>{capability.title}</strong><small>{capability.description}</small></span>
+            <span className="capability-card-copy"><strong><TextGenerateEffect>{capability.title}</TextGenerateEffect></strong><small><TextGenerateEffect>{capability.description}</TextGenerateEffect></small></span>
           </button>)}
         </div>
       </section>
 
       <section className={`landing-trust-section ${trustCardsVisible ? 'is-visible' : ''}`} aria-labelledby="trust-title" ref={trustSectionRef}>
         <div className="trust-section-heading">
-          <div><span>BUILT FOR REVIEW, NOT OVERCLAIM</span><h2 id="trust-title">Clear signals.<br /><em>Honest limits.</em></h2></div>
-          <p>Know how each result was produced, what the input represents, and what the numbers can—and cannot—tell you.</p>
+          <div><span><TextGenerateEffect>BUILT FOR REVIEW, NOT OVERCLAIM</TextGenerateEffect></span><h2 id="trust-title"><TextGenerateEffect>Clear signals.</TextGenerateEffect><br /><em><TextGenerateEffect>Honest limits.</TextGenerateEffect></em></h2></div>
+          <p><TextGenerateEffect>Know how each result was produced, what the input represents, and what the numbers can—and cannot—tell you.</TextGenerateEffect></p>
         </div>
         <div className="trust-card-grid">
           {TRUST_CARDS.map((card) => <article className={`trust-card trust-card-${card.kind}`} key={card.kind}>
             <div className="trust-card-art">
               <img src={card.image} alt={card.alt} loading="lazy" decoding="async" />
-              <span>SYNTHETIC · {card.scene}</span>
+              <span><TextGenerateEffect>{`SYNTHETIC · ${card.scene}`}</TextGenerateEffect></span>
               <i aria-hidden="true" />
             </div>
             <div className="trust-card-copy">
-              <span>{card.label}</span>
-              <h3>{card.title}</h3>
-              <p>{card.description}</p>
+              <span><TextGenerateEffect>{card.label}</TextGenerateEffect></span>
+              <h3><TextGenerateEffect>{card.title}</TextGenerateEffect></h3>
+              <p><TextGenerateEffect>{card.description}</TextGenerateEffect></p>
             </div>
           </article>)}
         </div>
-        <p className="trust-visual-note">SYNTHETIC DEMO SCENE PREVIEWS · NOT LIVE OR VERIFIED SATELLITE IMAGERY</p>
+        <p className="trust-visual-note"><TextGenerateEffect>SYNTHETIC DEMO SCENE PREVIEWS · NOT LIVE OR VERIFIED SATELLITE IMAGERY</TextGenerateEffect></p>
       </section>
-      <SiteFooter runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={onToggleTheme} onEnter={onEnter} onOpenStatus={onOpenStatus} />
+      <SiteFooter animateText runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={onToggleTheme} onEnter={onEnter} onOpenStatus={onOpenStatus} />
     </main>
   )
 }
