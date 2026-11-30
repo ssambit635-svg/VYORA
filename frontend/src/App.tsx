@@ -7,6 +7,7 @@ import { DemoAccessPage } from './components/DemoAccessPage'
 import { LandingPage } from './components/LandingPage'
 import { MethodSection } from './components/MethodSection'
 import { OverviewPage } from './components/OverviewPage'
+import { PrivacyConsent } from './components/PrivacyConsent'
 import { ProcessingState } from './components/ProcessingState'
 import { ResultWorkspace } from './components/ResultWorkspace'
 import { SceneLibraryPage } from './components/SceneLibraryPage'
@@ -182,6 +183,7 @@ export default function App() {
 
         {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
       </div>
+      <PrivacyConsent />
     </div>
   )
 }
