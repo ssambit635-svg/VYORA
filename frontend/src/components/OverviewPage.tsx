@@ -8,6 +8,7 @@ interface Props {
   health: Health | null
   result: InferenceResult | null
   onNavigate: (page: Page) => void
+  earthControlCommand: { action: 'zoom-in' | 'zoom-out' | 'reset'; sequence: number }
 }
 
 type DonutSlice = { value: number; label: string; tone: 'dark' | 'mid' | 'light' }
@@ -51,7 +52,7 @@ function DonutChart({ slices, centerValue, centerLabel, ariaLabel }: { slices: D
   </div>
 }
 
-export function OverviewPage({ health, result, onNavigate }: Props) {
+export function OverviewPage({ health, result, onNavigate, earthControlCommand }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
   const modelState = health?.is_ai_inference ? 'Checkpoint inference' : health ? 'Development rules' : 'API unavailable'
   const channelStats = result?.input.channel_stats ?? []
@@ -69,7 +70,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
           <div className="ops-earth-stage">
             <div className="ops-earth-grid" aria-hidden="true" />
             <Suspense fallback={<div className="interactive-earth-loading">Loading 3D Earth and spacecraft…</div>}>
-              <InteractiveEarth scrollStageRef={earthStageRef} enableScrollZoom />
+              <InteractiveEarth scrollStageRef={earthStageRef} enableScrollZoom controlCommand={earthControlCommand} />
             </Suspense>
             <span className="ops-coordinate ops-coordinate-a">EARTH · 3D SCENE</span>
             <span className="ops-coordinate ops-coordinate-b">ORBIT LINES · ILLUSTRATIVE / NOT TO SCALE</span>

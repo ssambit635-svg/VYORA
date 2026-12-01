@@ -11,6 +11,7 @@ interface Props {
   scrollStageRef: RefObject<HTMLElement>
   enableScrollZoom?: boolean
   showSatellites?: boolean
+  controlCommand?: { action: 'zoom-in' | 'zoom-out' | 'reset'; sequence: number }
 }
 
 type GlobeInteraction = { yaw: number; pitch: number; dragging: boolean; lastX: number; lastY: number }
@@ -38,7 +39,7 @@ function makeFallbackSatellite(accent: string) {
   return group
 }
 
-export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, showSatellites = true }: Props) {
+export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, showSatellites = true, controlCommand }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const zoomTargetRef = useRef(6.05)
@@ -257,6 +258,17 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, sho
       renderer.dispose()
     }
   }, [scrollStageRef, enableScrollZoom, showSatellites])
+
+  useEffect(() => {
+    if (!controlCommand || controlCommand.sequence === 0) return
+    if (controlCommand.action === 'zoom-in') zoomTargetRef.current = THREE.MathUtils.clamp(zoomTargetRef.current - .55, 3.6, 8.5)
+    else if (controlCommand.action === 'zoom-out') zoomTargetRef.current = THREE.MathUtils.clamp(zoomTargetRef.current + .55, 3.6, 8.5)
+    else {
+      interactionRef.current.yaw = INITIAL_YAW
+      interactionRef.current.pitch = INITIAL_PITCH
+      zoomTargetRef.current = 6.05
+    }
+  }, [controlCommand?.sequence])
 
   const reset = useCallback(() => {
     interactionRef.current.yaw = INITIAL_YAW
