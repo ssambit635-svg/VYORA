@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Github, Globe2, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Github, Globe2, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 
 interface Props {
@@ -30,10 +30,9 @@ export function DemoAccessPage({ onContinue, onBack }: Props) {
         <p>Enter a careful, local-first workspace for exploring SAR imagery, inspecting estimates, and keeping the source in view.</p>
         <div className="access-value-list">
           <span><Check size={14} /> Source stays visible</span>
-          <span><Check size={14} /> Research demo, not an alert system</span>
+          <span><Check size={14} /> For research exploration, not alerts</span>
           <span><Check size={14} /> No password collected in this build</span>
         </div>
-        <div className="access-edition"><Sparkles size={13} /> VYORA · LOCAL RESEARCH DEMO</div>
       </section>
 
       <section className="access-card access-card-v2" aria-labelledby="access-title">
