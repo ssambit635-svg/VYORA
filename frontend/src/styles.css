@@ -3033,17 +3033,32 @@ body { background:#050505; }
   bottom:77px;
   width:100vw;
   overflow:hidden;
-  background:linear-gradient(180deg,#1b1b1b 10%,#121212 66%,#0b0c0d 100%);
-  background-clip:text;
-  color:transparent;
   font:700 13vw/.82 "Space Grotesk",Inter,sans-serif;
   letter-spacing:-.045em;
   text-align:center;
   white-space:nowrap;
   transform:translateX(-50%) scaleX(2.6);
+  user-select:none;
+}
+.simple-footer-watermark span {
+  display:inline-block;
+  background:linear-gradient(180deg,#1b1b1b 10%,#121212 66%,#0b0c0d 100%);
+  background-clip:text;
+  color:transparent;
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
-  user-select:none;
+  -webkit-text-stroke:1px transparent;
+  transition:-webkit-text-stroke-color .24s ease,text-shadow .24s ease;
+}
+.simple-footer-watermark span:hover {
+  -webkit-text-stroke-color:rgba(219,198,255,.94);
+  text-shadow:0 0 4px rgba(188,151,255,.85),0 0 14px rgba(159,112,243,.58),0 0 28px rgba(138,103,214,.28);
+  animation:footer-watermark-edge 1.15s ease-out both;
+}
+@keyframes footer-watermark-edge {
+  0% { -webkit-text-stroke-color:rgba(255,255,255,.25); text-shadow:0 0 0 rgba(188,151,255,0); }
+  35% { -webkit-text-stroke-color:#fff; text-shadow:0 0 8px rgba(200,170,255,.95),0 0 22px rgba(159,112,243,.7); }
+  100% { -webkit-text-stroke-color:rgba(219,198,255,.94); text-shadow:0 0 4px rgba(188,151,255,.85),0 0 14px rgba(159,112,243,.58),0 0 28px rgba(138,103,214,.28); }
 }
 
 /* The light palette keeps high-contrast instrument stages dark while the interface moves to daylight. */
@@ -3468,4 +3483,7 @@ html,body,#root { width:100%; min-width:320px; margin:0; }
 }
 @media(max-width:480px) {
   .journey-copy h1 { font-size:clamp(35px,9.5vw,43px); letter-spacing:-.04em; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .simple-footer-watermark span:hover { animation:none; }
 }

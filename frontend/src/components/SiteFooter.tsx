@@ -87,7 +87,9 @@ export function SiteFooter({ workspace = false, statusPage = false, animateText 
           <span className="simple-footer-runner"><Activity size={13} aria-hidden="true" /> {text(workspace ? 'Research workspace' : 'Research demo')}</span>
         </div>
       </div>
-      <div className="simple-footer-watermark" aria-hidden="true">VYORA</div>
+      <div className="simple-footer-watermark" aria-hidden="true">
+        {Array.from('VYORA').map((letter, index) => <span key={`${letter}-${index}`}>{letter}</span>)}
+      </div>
     </footer>
   )
 }
