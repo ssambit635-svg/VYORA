@@ -3445,3 +3445,27 @@ html,body,#root { width:100%; min-width:320px; margin:0; }
   .privacy-consent-action { grid-template-columns:1fr; }
   .privacy-consent-accept { width:100%; }
 }
+
+/* Neutral Face-inspired display treatment for the landing hero. The reference is a specimen image, so use a locally bundled, similarly light geometric sans without a remote font dependency. */
+@font-face {
+  font-family:"Raleway";
+  src:url("/assets/fonts/raleway-latin-300.woff2") format("woff2");
+  font-style:normal;
+  font-weight:300;
+  font-display:swap;
+}
+.journey-copy h1 {
+  font-family:"Raleway","Space Grotesk",sans-serif;
+  font-size:clamp(42px,5.6vw,76px);
+  font-weight:300;
+  line-height:1.04;
+  letter-spacing:-.045em;
+  text-transform:uppercase;
+}
+.journey-copy h1 .hero-accent { color:#e1d8f1; }
+@media(max-width:760px) {
+  .journey-copy h1 { font-size:clamp(39px,9.1vw,58px); letter-spacing:-.04em; }
+}
+@media(max-width:480px) {
+  .journey-copy h1 { font-size:clamp(35px,9.5vw,43px); letter-spacing:-.04em; }
+}
