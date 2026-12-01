@@ -59,13 +59,13 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
   return (
     <main className="workspace-page overview-page" id="overview" ref={earthStageRef}>
       <div className="ops-heading">
-        <div><span className="section-kicker">VYORA / OPERATIONS OVERVIEW</span><h1>Earth observation, <em>in context.</em></h1><p>Explore the 3D scene, inspect measured image statistics and review session state.</p></div>
+        <div><h1>Earth observation, <em>in context.</em></h1><p>Explore the 3D scene, inspect measured image statistics and review session state.</p></div>
         <div className="ops-heading-actions"><button className="button-primary compact-button" onClick={() => onNavigate('analyse')}><Radar size={15} /> Start an analysis <ArrowRight size={14} /></button></div>
       </div>
 
       <section className="ops-console-grid" aria-label="Interactive Earth and session controls">
         <article className="ops-earth-panel">
-          <div className="ops-panel-top"><div><span className="card-eyebrow">GLOBAL SPATIAL CONTEXT</span><h2>Earth & orbital models</h2></div><span className="illustration-tag"><i /> SIMULATED VIEW · NOT LIVE</span></div>
+          <div className="ops-panel-top"><div><h2>Earth & orbital models</h2></div><span className="illustration-tag"><i /> SIMULATED VIEW · NOT LIVE</span></div>
           <div className="ops-earth-stage">
             <div className="ops-earth-grid" aria-hidden="true" />
             <Suspense fallback={<div className="interactive-earth-loading">Loading 3D Earth and spacecraft…</div>}>
@@ -80,7 +80,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
 
         <aside className="ops-side-stack" aria-label="Session and input profile">
           <article className="ops-status-panel">
-            <div className="ops-panel-top compact"><div><span className="card-eyebrow">SESSION STATUS</span><h2>Review console</h2></div><span className="ops-status-icon"><Signal size={15} /></span></div>
+            <div className="ops-panel-top compact"><div><h2>Review console</h2></div><span className="ops-status-icon"><Signal size={15} /></span></div>
             <div className="ops-status-feature"><span className="ops-status-pulse" /><div><strong>Local workspace</strong><small>No satellite telemetry connection</small></div></div>
             <div className="ops-divider" />
             <div className="ops-readout"><span>Inference runner</span><strong>{modelState}</strong></div>
@@ -91,7 +91,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
           </article>
 
           <article className="ops-asset-panel">
-            <div className="ops-panel-top compact"><div><span className="card-eyebrow">CURRENT INPUT</span><h2>{result ? result.source.name : 'No image in this session'}</h2></div><span className="ops-count">{result ? result.source.type.toUpperCase() : 'EMPTY'}</span></div>
+            <div className="ops-panel-top compact"><div><h2>{result ? result.source.name : 'No image in this session'}</h2></div><span className="ops-count">{result ? result.source.type.toUpperCase() : 'EMPTY'}</span></div>
             {result ? <>
               <div className="ops-readout"><span>Image dimensions</span><strong>{result.input.width} × {result.input.height}</strong></div>
               <div className="ops-readout"><span>Input kind</span><strong>{result.input.input_kind ?? `${result.input.channels} channel preview`}</strong></div>
@@ -113,10 +113,10 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
       </section>
 
       <section className="ops-statistics" aria-label="Measured image statistics">
-        <div className="ops-statistics-heading"><div><span className="card-eyebrow">MEASURED FROM THIS RUN</span><h2>Image statistics</h2></div><span className="ops-statistics-method">Output-map summaries · not real-world certainty</span></div>
+        <div className="ops-statistics-heading"><div><h2>Image statistics</h2></div><span className="ops-statistics-method">Output-map summaries · not real-world certainty</span></div>
         {result ? <div className="ops-statistics-grid">
           <article className="ops-stat-card ops-distribution-card">
-            <div className="ops-stat-title"><div><span className="stat-micro-label">OUTPUT PIXELS</span><h3>Consistency-map bands</h3></div></div>
+            <div className="ops-stat-title"><div><h3>Consistency-map bands</h3></div></div>
             <p className="ops-stat-description">Pixel share by displayed consistency range—not probability of correctness.</p>
             <div className="ops-distribution-layout">
               <PieChart
@@ -136,7 +136,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
             <small className="ops-stat-note">{result.confidence_summary.method_note}</small>
           </article>
           <article className="ops-stat-card ops-cue-card">
-            <div className="ops-stat-title"><div><span className="stat-micro-label">RUN DIAGNOSTICS</span><h3>Measured cues</h3></div></div>
+            <div className="ops-stat-title"><div><h3>Measured cues</h3></div></div>
             <p className="ops-stat-description">Independent image/model summaries. Neither is an accuracy estimate.</p>
             <div className="ops-cue-donuts">
               <div className="ops-cue-donut-item">
@@ -160,7 +160,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
             </div>
           </article>
           <article className="ops-stat-card ops-histogram-card">
-            <div className="ops-stat-title"><div><span className="stat-micro-label">NORMALIZED INPUT</span><h3>Channel distributions</h3></div><span className="ops-count">16 BINS</span></div>
+            <div className="ops-stat-title"><div><h3>Channel distributions</h3></div><span className="ops-count">16 BINS</span></div>
             {channelStats.length ? channelStats.map((channel) => {
               const maxBin = Math.max(1, ...channel.histogram)
               return <div className="ops-channel-row" key={channel.label}>
@@ -177,7 +177,7 @@ export function OverviewPage({ health, result, onNavigate }: Props) {
       </section>
 
       <section className="ops-latest-run">
-        <div className="ops-latest-icon"><Radar size={17} /></div><div className="ops-latest-copy"><span className="card-eyebrow">ANALYSIS ACTIVITY</span><h2>{result ? 'Latest local interpretation' : 'Ready for image review'}</h2><p>{result ? `${result.source.name} · ${result.input.width} × ${result.input.height} · ${result.model_version}` : 'Choose a scene in the Scenes tab or upload a supported image to create a session result.'}</p></div>
+        <div className="ops-latest-icon"><Radar size={17} /></div><div className="ops-latest-copy"><h2>{result ? 'Latest local interpretation' : 'Ready for image review'}</h2><p>{result ? `${result.source.name} · ${result.input.width} × ${result.input.height} · ${result.model_version}` : 'Choose a scene in the Scenes tab or upload a supported image to create a session result.'}</p></div>
         {result && <span className={`run-mode-badge ${result.is_ai_inference ? 'model' : ''}`}>{result.is_ai_inference ? 'MODEL INFERENCE' : 'DEVELOPMENT MODE'}</span>}
         <button className="button-secondary" onClick={() => onNavigate('analyse')}>{result ? 'Open result' : 'Start an analysis'} <ArrowRight size={14} /></button>
       </section>

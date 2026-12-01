@@ -71,7 +71,7 @@ export default function App() {
   }, [theme])
 
   useEffect(() => {
-    fetchHealth().then(setHealth).catch(() => setError('Cannot reach the local API. Start the backend before running a scene.'))
+    fetchHealth().then(setHealth).catch(() => setError('Cannot reach the API. Check that the service is running and, on Vercel, configure VITE_API_BASE_URL to its HTTPS origin.'))
     fetchScenes().then(setScenes).catch(() => setError('Demo scenes could not be loaded.'))
   }, [])
 
