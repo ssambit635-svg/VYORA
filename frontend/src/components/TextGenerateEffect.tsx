@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 
 interface Props {
   children: string
@@ -31,7 +31,7 @@ export function TextGenerateEffect({ children, className = '' }: Props) {
   const words = children.trim().split(/\s+/)
   return (
     <span ref={elementRef} className={`text-generate-effect ${visible ? 'is-visible' : ''} ${className}`.trim()}>
-      {words.map((word, index) => <span className="text-generate-word" key={`${index}-${word}`} style={{ transitionDelay: `${Math.min(index * .028, .7)}s` }}>{word}</span>)}
+      {words.map((word, index) => <Fragment key={`${index}-${word}`}><span className="text-generate-word" style={{ transitionDelay: `${Math.min(index * .028, .7)}s` }}>{word}</span>{index < words.length - 1 ? ' ' : null}</Fragment>)}
     </span>
   )
 }
