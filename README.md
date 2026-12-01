@@ -100,6 +100,14 @@ Open the URL printed by Vite (normally <http://localhost:5173>). The API documen
 
 The app reports its active mode and model version from the API. If PyTorch or the selected checkpoint cannot be loaded, the service may use a clearly labelled development fallback; check the workspace status before interpreting an output.
 
+### Deploying the frontend and API separately
+
+The Vercel project for this repository is configured with `frontend/` as its root directory and publishes a static Vite build. It does not run the FastAPI service, so same-origin `/api/*` requests return 404 there unless a backend is separately deployed and connected. A persistent Python web service is the safer fit for this API than a serverless function: inference results are kept in a short-lived in-process cache and later image/export requests need to reach the same service process.
+
+A Render Blueprint is provided in [`render.yaml`](render.yaml). Create a Blueprint from this repository to provision the API service; it starts in explicitly labelled `development` mode because model checkpoint files are not included in the repository. After the service is ready, copy its HTTPS origin into the Vercel project’s `VITE_API_BASE_URL` environment variable for the production and preview targets, then redeploy the frontend. The app uses that origin for API calls and returned image/export links. `frontend/.env.example` documents the optional setting. FastAPI currently allows CORS from all origins and is intended for demonstration, not as an authenticated public production API.
+
+For a single-origin deployment, continue to build the frontend and serve `frontend/dist` from FastAPI as described in `scripts/run_local.sh`; leave `VITE_API_BASE_URL` empty in that setup.
+
 ## Architecture
 
 The diagram separates the current paired-PNG experiment from the application flow. It describes the audited image characteristics without claiming that the source folders are verified Sentinel-1/Sentinel-2 products.
