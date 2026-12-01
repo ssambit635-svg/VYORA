@@ -3746,3 +3746,36 @@ html,body,#root { width:100%; min-width:320px; margin:0; }
   .analysis-page .results-overview-grid .compare { height:min(100vw,360px); }
 }
 .workspace-page .ops-earth-panel { scroll-margin-top:84px; }
+
+/* Interactive NASA imagery preview, scoped to the signed-in Earth explorer. */
+.overview-page .ops-earth-stage { isolation:isolate; background:radial-gradient(ellipse at 50% 50%,#141b25 0,#090d13 58%,#06080b 86%); }
+.overview-page .ops-earth-stage .interactive-earth { z-index:1; }
+.overview-page .ops-earth-stage .interactive-earth-canvas { cursor:crosshair; }
+.overview-page .ops-earth-stage .interactive-earth.is-area-selecting .interactive-earth-canvas { cursor:crosshair; touch-action:none; }
+.overview-page .ops-coordinate-a { z-index:3; }
+.earth-selection-toolbar { position:absolute; z-index:5; left:16px; bottom:48px; display:flex; gap:7px; pointer-events:auto; }
+.earth-selection-toolbar button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:34px; padding:0 11px; border:1px solid #ffffff26; border-radius:8px; background:rgba(8,12,18,.86); color:#e7edf5; font-size:10px; backdrop-filter:blur(10px); }
+.earth-selection-toolbar button:hover,.earth-selection-toolbar button.is-active { border-color:#a8c9ebaa; background:#152538; }
+.earth-selection-toolbar .earth-clear-selection { color:#bdc4cd; }
+.earth-area-drag-box { position:absolute; z-index:4; border:1px solid #c8e4ff; outline:1px solid #132943; background:rgba(94,162,222,.16); pointer-events:none; }
+.earth-selection-preview { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(250px,1.2fr); gap:17px; align-items:stretch; padding:16px; border-top:1px solid #ffffff12; background:#090c10; }
+.earth-preview-copy { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.earth-preview-kicker { display:inline-flex; align-items:center; gap:6px; color:#a8c9eb; font:8px ui-monospace,monospace; letter-spacing:.1em; }
+.earth-preview-copy h3 { margin:0; color:#f0f3f7; font-size:16px; font-weight:550; line-height:1.3; }
+.earth-preview-copy p { margin:0; color:#a8b0bc; font-size:10px; line-height:1.55; }
+.earth-preview-copy small { color:#858e9a; font-size:9px; line-height:1.5; }
+.earth-analysis-disabled { min-height:33px; padding:0 10px; border:1px solid #343b44; border-radius:7px; background:#14181e; color:#777f89; font-size:9px; cursor:not-allowed; }
+.earth-preview-empty { grid-column:1/-1; display:flex; align-items:center; gap:9px; min-height:55px; color:#9aa4b1; font-size:10px; line-height:1.5; }
+.earth-preview-empty svg { flex:none; color:#a8c9eb; }
+.earth-imagery-tile { position:relative; min-height:180px; overflow:hidden; border:1px solid #28313d; border-radius:9px; background:#101720; }
+.earth-imagery-tile>img { display:block; width:100%; height:100%; min-height:180px; max-height:270px; object-fit:cover; image-rendering:auto; }
+.earth-tile-date { position:absolute; top:9px; left:9px; display:inline-flex; align-items:center; gap:5px; padding:5px 7px; border:1px solid #ffffff24; border-radius:6px; background:#070b11d9; color:#f0f4f8; font:9px ui-monospace,monospace; backdrop-filter:blur(8px); }
+.earth-tile-caption { position:absolute; right:0; bottom:0; left:0; display:flex; justify-content:space-between; gap:8px; padding:20px 9px 8px; background:linear-gradient(transparent,#05080ddd); color:#d6dee8; font:8px ui-monospace,monospace; letter-spacing:.05em; }
+.earth-imagery-fallback { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:180px; padding:20px; color:#a4afbd; font-size:10px; line-height:1.5; text-align:center; }
+.earth-imagery-fallback svg { color:#a8c9eb; }
+@media(max-width:720px) {
+  .earth-selection-preview { grid-template-columns:1fr; }
+  .earth-selection-toolbar { left:10px; bottom:43px; }
+  .earth-selection-toolbar button { min-height:32px; padding:0 9px; }
+  .earth-imagery-tile,.earth-imagery-tile>img { min-height:190px; }
+}

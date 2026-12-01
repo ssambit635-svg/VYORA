@@ -1,5 +1,5 @@
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -7,14 +7,21 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 
 const INITIAL_YAW = -0.28
 const INITIAL_PITCH = -0.08
+export type EarthPoint = { lat: number; lon: number }
+export type EarthArea = { north: number; south: number; east: number; west: number; center: EarthPoint }
 interface Props {
   scrollStageRef: RefObject<HTMLElement>
   enableScrollZoom?: boolean
   showSatellites?: boolean
+  enableSelection?: boolean
+  highlightPoint?: EarthPoint | null
+  onLocationSelect?: (point: EarthPoint) => void
+  onAreaSelect?: (area: EarthArea) => void
   controlCommand?: { action: 'zoom-in' | 'zoom-out' | 'reset'; sequence: number }
 }
 
 type GlobeInteraction = { yaw: number; pitch: number; dragging: boolean; lastX: number; lastY: number }
+type DragBox = { left: number; top: number; width: number; height: number }
 
 function makeFallbackSatellite(accent: string) {
   const group = new THREE.Group()
@@ -39,10 +46,15 @@ function makeFallbackSatellite(accent: string) {
   return group
 }
 
-export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, showSatellites = true, controlCommand }: Props) {
+export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, showSatellites = true, enableSelection = false, highlightPoint = null, onLocationSelect, onAreaSelect, controlCommand }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const zoomTargetRef = useRef(6.05)
+  const pickPointRef = useRef<(x: number, y: number) => EarthPoint | null>(() => null)
+  const markerRef = useRef<THREE.Group | null>(null)
+  const selectionStartRef = useRef<{ x: number; y: number } | null>(null)
+  const selectionMovedRef = useRef(false)
+  const [dragBox, setDragBox] = useState<DragBox | null>(null)
   const interactionRef = useRef<GlobeInteraction>({ yaw: INITIAL_YAW, pitch: INITIAL_PITCH, dragging: false, lastX: 0, lastY: 0 })
 
   useEffect(() => {
@@ -101,6 +113,23 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, sho
     )
     earth.rotation.y = Math.PI * .78
     earthRoot.add(earth)
+    const locationMarker = new THREE.Group()
+    locationMarker.visible = false
+    const markerHalo = new THREE.Mesh(new THREE.SphereGeometry(.052, 18, 14), new THREE.MeshBasicMaterial({ color: '#75bcff', transparent: true, opacity: .42, depthWrite: false }))
+    const markerDot = new THREE.Mesh(new THREE.SphereGeometry(.019, 18, 14), new THREE.MeshBasicMaterial({ color: '#e8f5ff' }))
+    locationMarker.add(markerHalo, markerDot)
+    earth.add(locationMarker)
+    markerRef.current = locationMarker
+
+    const raycaster = new THREE.Raycaster()
+    pickPointRef.current = (clientX, clientY) => {
+      const bounds = canvas.getBoundingClientRect()
+      if (!bounds.width || !bounds.height) return null
+      raycaster.setFromCamera(new THREE.Vector2(((clientX - bounds.left) / bounds.width) * 2 - 1, -((clientY - bounds.top) / bounds.height) * 2 + 1), camera)
+      const hit = raycaster.intersectObject(earth, false)[0]
+      if (!hit?.uv) return null
+      return { lat: THREE.MathUtils.clamp((hit.uv.y - .5) * 180, -90, 90), lon: hit.uv.x * 360 - 180 }
+    }
 
     textureLoader.load('/assets/earth-day.webp', (dayTexture) => {
       if (disposed) { dayTexture.dispose(); return }
@@ -241,6 +270,8 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, sho
 
     return () => {
       disposed = true
+      markerRef.current = null
+      pickPointRef.current = () => null
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', measureScroll)
       window.removeEventListener('resize', measureScroll)
@@ -258,6 +289,19 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, sho
       renderer.dispose()
     }
   }, [scrollStageRef, enableScrollZoom, showSatellites])
+
+  useEffect(() => {
+    const marker = markerRef.current
+    if (!marker || !highlightPoint) {
+      if (marker) marker.visible = false
+      return
+    }
+    const latitude = THREE.MathUtils.degToRad(highlightPoint.lat)
+    const longitude = THREE.MathUtils.degToRad(highlightPoint.lon + 180)
+    const radius = 1.442
+    marker.position.set(-Math.cos(longitude) * Math.cos(latitude) * radius, Math.sin(latitude) * radius, Math.sin(longitude) * Math.cos(latitude) * radius)
+    marker.visible = true
+  }, [highlightPoint?.lat, highlightPoint?.lon])
 
   useEffect(() => {
     if (!controlCommand || controlCommand.sequence === 0) return
@@ -280,29 +324,73 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, sho
   }, [])
 
   return (
-    <div className="interactive-earth" ref={wrapperRef}>
+    <div className={`interactive-earth ${enableSelection ? 'is-area-selecting' : ''}`} ref={wrapperRef}>
       <canvas
         ref={canvasRef}
         className="interactive-earth-canvas"
-        aria-label={showSatellites ? `Three-dimensional Earth with NASA GOES and Landsat spacecraft models on illustrative, not-to-scale orbits. Drag to rotate; press arrow keys to rotate or Home to reset.${enableScrollZoom ? ' Scroll over the globe to zoom.' : ' Scrolling the page moves the camera.'}` : 'Interactive three-dimensional Earth globe. Drag or use the arrow keys to rotate; press Home to reset.'}
+        aria-label={onLocationSelect ? `Interactive three-dimensional Earth globe. ${enableSelection ? 'Drag to draw a square area for imagery preview.' : 'Click a point to preview coordinates and imagery.'} Drag to rotate; use arrow keys to rotate and Home to reset.` : showSatellites ? `Three-dimensional Earth with NASA GOES and Landsat spacecraft models on illustrative, not-to-scale orbits. Drag to rotate; press arrow keys to rotate or Home to reset.${enableScrollZoom ? ' Scroll over the globe to zoom.' : ' Scrolling the page moves the camera.'}` : 'Interactive three-dimensional Earth globe. Drag or use the arrow keys to rotate; press Home to reset.'}
         role="img"
         tabIndex={0}
         onPointerDown={(event) => {
-          interactionRef.current.dragging = true
+          const rect = wrapperRef.current?.getBoundingClientRect()
+          selectionStartRef.current = { x: event.clientX, y: event.clientY }
+          selectionMovedRef.current = false
           interactionRef.current.lastX = event.clientX
           interactionRef.current.lastY = event.clientY
+          if (enableSelection && rect) {
+            setDragBox({ left: event.clientX - rect.left, top: event.clientY - rect.top, width: 0, height: 0 })
+          } else {
+            interactionRef.current.dragging = true
+          }
           event.currentTarget.setPointerCapture(event.pointerId)
         }}
         onPointerMove={(event) => {
+          const start = selectionStartRef.current
+          if (enableSelection && start) {
+            const rect = wrapperRef.current?.getBoundingClientRect()
+            if (!rect) return
+            selectionMovedRef.current ||= Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8
+            const dx = event.clientX - start.x
+            const dy = event.clientY - start.y
+            const side = Math.max(Math.abs(dx), Math.abs(dy))
+            setDragBox({ left: (dx < 0 ? start.x - side : start.x) - rect.left, top: (dy < 0 ? start.y - side : start.y) - rect.top, width: side, height: side })
+            return
+          }
           const state = interactionRef.current
           if (!state.dragging) return
           state.yaw += (event.clientX - state.lastX) * .006
           state.pitch = THREE.MathUtils.clamp(state.pitch + (event.clientY - state.lastY) * .006, -.8, .8)
           state.lastX = event.clientX
           state.lastY = event.clientY
+          selectionMovedRef.current ||= Boolean(start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5)
         }}
-        onPointerUp={() => { interactionRef.current.dragging = false }}
-        onPointerCancel={() => { interactionRef.current.dragging = false }}
+        onPointerUp={(event) => {
+          interactionRef.current.dragging = false
+          const start = selectionStartRef.current
+          if (!start) return
+          const moved = selectionMovedRef.current
+          if (enableSelection && moved) {
+            const first = pickPointRef.current(start.x, start.y)
+            const second = pickPointRef.current(event.clientX, event.clientY)
+            if (first && second) {
+              const center = { lat: (first.lat + second.lat) / 2, lon: (first.lon + second.lon) / 2 }
+              const side = Math.min(30, Math.max(Math.abs(first.lat - second.lat), Math.abs(first.lon - second.lon), .15))
+              onAreaSelect?.({ north: Math.min(90, center.lat + side / 2), south: Math.max(-90, center.lat - side / 2), east: Math.min(180, center.lon + side / 2), west: Math.max(-180, center.lon - side / 2), center })
+            }
+          } else if (!moved) {
+            const point = pickPointRef.current(event.clientX, event.clientY)
+            if (point) onLocationSelect?.(point)
+          }
+          selectionStartRef.current = null
+          selectionMovedRef.current = false
+          setDragBox(null)
+        }}
+        onPointerCancel={() => {
+          interactionRef.current.dragging = false
+          selectionStartRef.current = null
+          selectionMovedRef.current = false
+          setDragBox(null)
+        }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowLeft') { event.preventDefault(); interactionRef.current.yaw -= .16 }
           if (event.key === 'ArrowRight') { event.preventDefault(); interactionRef.current.yaw += .16 }
@@ -311,10 +399,10 @@ export function InteractiveEarth({ scrollStageRef, enableScrollZoom = false, sho
           if (event.key === 'Home') { event.preventDefault(); reset() }
         }}
       />
+      {dragBox && dragBox.width > 8 && dragBox.height > 8 && <div className="earth-area-drag-box" style={{ left: dragBox.left, top: dragBox.top, width: dragBox.width, height: dragBox.height }} aria-hidden="true" />}
       {enableScrollZoom && <div className="globe-zoom-controls" aria-label="Earth zoom controls"><button onClick={() => changeZoom(-.55)} aria-label="Zoom in" title="Zoom in"><ZoomIn size={15} /></button><button onClick={() => changeZoom(.55)} aria-label="Zoom out" title="Zoom out"><ZoomOut size={15} /></button></div>}
       <button className="globe-reset" onClick={reset} aria-label="Reset Earth view" title="Reset Earth view"><RotateCcw size={14} /></button>
-      <span className="globe-drag-hint">DRAG TO ROTATE <i /> {enableScrollZoom ? 'SCROLL TO ZOOM' : 'SCROLL TO EXPLORE'}</span>
-      <div className="earth-spacecraft-tags" aria-hidden="true"><span>GOES</span><span>LANDSAT 8</span></div>
+      <span className="globe-drag-hint">{onLocationSelect ? (enableSelection ? 'DRAG A SQUARE TO PREVIEW IMAGERY' : 'CLICK FOR COORDINATES · DRAG TO ROTATE') : 'DRAG TO ROTATE'} <i /> {enableScrollZoom ? 'SCROLL TO ZOOM' : 'SCROLL TO EXPLORE'}</span>
     </div>
   )
 }

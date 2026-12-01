@@ -1,5 +1,6 @@
-import { ArrowRight, Activity, Clock3, Gauge, Info, Orbit, Radar, ShieldAlert, Signal } from 'lucide-react'
-import { lazy, Suspense, useRef } from 'react'
+import { ArrowRight, Activity, CalendarDays, Clock3, Gauge, Info, MapPin, Orbit, Radar, ShieldAlert, Signal, Square, X } from 'lucide-react'
+import { lazy, Suspense, useRef, useState } from 'react'
+import type { EarthArea, EarthPoint } from './InteractiveEarth'
 import type { Health, InferenceResult } from '../types'
 
 const InteractiveEarth = lazy(() => import('./InteractiveEarth').then((module) => ({ default: module.InteractiveEarth })))
@@ -12,6 +13,33 @@ interface Props {
 }
 
 type DonutSlice = { value: number; label: string; tone: 'dark' | 'mid' | 'light' }
+
+const GIBS_LAYER = 'VIIRS_SNPP_CorrectedReflectance_TrueColor'
+function gibsTile(point: EarthPoint, area?: EarthArea | null) {
+  const span = area ? Math.max(area.north - area.south, area.east - area.west) : 4
+  const zoom = Math.min(8, Math.max(3, Math.floor(Math.log2(180 / Math.max(.15, span))) - 1))
+  const size = 2 ** zoom
+  const x = Math.min(size - 1, Math.max(0, Math.floor(((point.lon + 180) / 360) * size)))
+  const latitude = Math.max(-85.0511, Math.min(85.0511, point.lat)) * Math.PI / 180
+  const y = Math.min(size - 1, Math.max(0, Math.floor((1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2 * size)))
+  return { zoom, x, y }
+}
+function daysAgoIso(days: number) { return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) }
+function formatCoordinate(value: number, positive: string, negative: string) { return `${Math.abs(value).toFixed(4)}° ${value >= 0 ? positive : negative}` }
+
+function GibsPreview({ point, area }: { point: EarthPoint; area: EarthArea | null }) {
+  const tile = gibsTile(point, area)
+  const dates = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14].map(daysAgoIso)
+  const [dateIndex, setDateIndex] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const date = dates[Math.min(dateIndex, dates.length - 1)]
+  const imageUrl = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${GIBS_LAYER}/default/${date}/GoogleMapsCompatible_Level9/${tile.zoom}/${tile.y}/${tile.x}.jpg`
+  return <div className="earth-imagery-tile">
+    {!failed ? <img src={imageUrl} alt={`NASA VIIRS true-color satellite imagery around ${formatCoordinate(point.lat, 'N', 'S')}, ${formatCoordinate(point.lon, 'E', 'W')} dated ${date}`} onLoad={() => setFailed(false)} onError={() => { if (dateIndex < dates.length - 1) setDateIndex((index) => index + 1); else setFailed(true) }} /> : <div className="earth-imagery-fallback"><Info size={17} /><span>NASA imagery tile is unavailable for this spot right now. Try another location or check the connection.</span></div>}
+    {!failed && <span className="earth-tile-date"><CalendarDays size={12} /> {date} UTC</span>}
+    <div className="earth-tile-caption"><span>NASA GIBS · VIIRS TRUE COLOR</span><span>Zoom {tile.zoom}</span></div>
+  </div>
+}
 
 function PieChart({ slices, ariaLabel }: { slices: DonutSlice[]; ariaLabel: string }) {
   let startAngle = -Math.PI / 2
@@ -54,6 +82,9 @@ function DonutChart({ slices, centerValue, centerLabel, ariaLabel }: { slices: D
 
 export function OverviewPage({ health, result, onNavigate, earthControlCommand }: Props) {
   const earthStageRef = useRef<HTMLElement>(null)
+  const [selectedPoint, setSelectedPoint] = useState<EarthPoint | null>(null)
+  const [selectedArea, setSelectedArea] = useState<EarthArea | null>(null)
+  const [areaMode, setAreaMode] = useState(false)
   const modelState = health?.is_ai_inference ? 'Checkpoint inference' : health ? 'Development rules' : 'API unavailable'
   const channelStats = result?.input.channel_stats ?? []
   const modelVersion = health?.model_version ?? 'Not reported'
@@ -66,17 +97,40 @@ export function OverviewPage({ health, result, onNavigate, earthControlCommand }
 
       <section className="ops-console-grid" aria-label="Interactive Earth and session controls">
         <article className="ops-earth-panel">
-          <div className="ops-panel-top"><div><h2>Earth & orbital models</h2></div><span className="illustration-tag"><i /> SIMULATED VIEW · NOT LIVE</span></div>
+          <div className="ops-panel-top"><div><h2>Earth imagery explorer</h2></div><span className="illustration-tag"><i /> 3D GLOBE · IMAGERY PREVIEW</span></div>
           <div className="ops-earth-stage">
-            <div className="ops-earth-grid" aria-hidden="true" />
-            <Suspense fallback={<div className="interactive-earth-loading">Loading 3D Earth and spacecraft…</div>}>
-              <InteractiveEarth scrollStageRef={earthStageRef} enableScrollZoom controlCommand={earthControlCommand} />
+            <Suspense fallback={<div className="interactive-earth-loading">Loading 3D Earth…</div>}>
+              <InteractiveEarth
+                scrollStageRef={earthStageRef}
+                enableScrollZoom
+                showSatellites={false}
+                enableSelection={areaMode}
+                highlightPoint={selectedPoint}
+                onLocationSelect={(point) => { setSelectedPoint(point); setSelectedArea(null); setAreaMode(false) }}
+                onAreaSelect={(area) => { setSelectedPoint(area.center); setSelectedArea(area); setAreaMode(false) }}
+                controlCommand={earthControlCommand}
+              />
             </Suspense>
-            <span className="ops-coordinate ops-coordinate-a">EARTH · 3D SCENE</span>
-            <span className="ops-coordinate ops-coordinate-b">ORBIT LINES · ILLUSTRATIVE / NOT TO SCALE</span>
-            <div className="ops-earth-legend"><span><i className="legend-goes" /> GOES spacecraft model</span><span><i className="legend-landsat" /> Landsat 8 model</span></div>
+            <span className="ops-coordinate ops-coordinate-a">EARTH · 3D GLOBE</span>
+            <div className="earth-selection-toolbar">
+              <button type="button" className={areaMode ? 'is-active' : ''} onClick={() => setAreaMode((active) => !active)} aria-pressed={areaMode}><Square size={14} /> {areaMode ? 'Drag a square on Earth' : 'Select square'}</button>
+              {selectedPoint && <button type="button" className="earth-clear-selection" onClick={() => { setSelectedPoint(null); setSelectedArea(null); setAreaMode(false) }} aria-label="Clear selected place"><X size={14} /> Clear</button>}
+            </div>
           </div>
-          <div className="ops-earth-footer"><span><Orbit size={13} /> Drag to rotate · Scroll over Earth to zoom</span><span>NASA Earth textures · NASA spacecraft 3D assets</span></div>
+          <div className="ops-earth-footer"><span><Orbit size={13} /> Click a point for preview · drag to rotate · scroll to zoom</span><span>NASA imagery preview is dated, not live video</span></div>
+          <section className="earth-selection-preview" aria-live="polite">
+            {selectedPoint ? <>
+              <div className="earth-preview-copy">
+                <span className="earth-preview-kicker"><MapPin size={13} /> {selectedArea ? 'SELECTED SQUARE' : 'SELECTED LOCATION'}</span>
+                <h3>{formatCoordinate(selectedPoint.lat, 'N', 'S')} · {formatCoordinate(selectedPoint.lon, 'E', 'W')}</h3>
+                {selectedArea && <p>Square bounds: {formatCoordinate(selectedArea.north, 'N', 'S')} to {formatCoordinate(selectedArea.south, 'N', 'S')} · {formatCoordinate(selectedArea.west, 'E', 'W')} to {formatCoordinate(selectedArea.east, 'E', 'W')}</p>}
+                <p>Imagery is a recent NASA VIIRS true-color preview. Acquisition date can lag and coverage varies by location.</p>
+                <button className="earth-analysis-disabled" type="button" disabled title="Analysis is not enabled for map imagery previews">Analysis unavailable for map preview</button>
+                <small>Area selection and imagery preview only. This prototype does not run analysis on NASA map tiles.</small>
+              </div>
+              <GibsPreview key={`${selectedPoint.lat.toFixed(3)}:${selectedPoint.lon.toFixed(3)}:${selectedArea ? 'area' : 'point'}`} point={selectedPoint} area={selectedArea} />
+            </> : <div className="earth-preview-empty"><MapPin size={15} /><span>Click any visible point on the globe for coordinates and a recent imagery tile, or select a square first.</span></div>}
+          </section>
         </article>
 
         <aside className="ops-side-stack" aria-label="Session and input profile">
