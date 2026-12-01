@@ -1,4 +1,4 @@
-import { Activity, Moon, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { TextGenerateEffect } from './TextGenerateEffect'
 import { NASA_EYES_URL } from '../externalLinks'
 
@@ -84,7 +84,6 @@ export function SiteFooter({ workspace = false, statusPage = false, animateText 
           <button className="simple-footer-theme" type="button" onClick={onToggleTheme} aria-label={`Switch to ${nextTheme} mode`}>
             <ThemeIcon size={14} aria-hidden="true" /> {text(`Switch to ${nextTheme} mode`)}
           </button>
-          <span className="simple-footer-runner"><Activity size={13} aria-hidden="true" /> {text(workspace ? 'Research workspace' : 'Research demo')}</span>
         </div>
       </div>
       <div className="simple-footer-watermark" aria-hidden="true">

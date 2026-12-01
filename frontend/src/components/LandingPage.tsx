@@ -129,7 +129,6 @@ export function LandingPage({ health, onEnter, theme, onToggleTheme, onOpenStatu
               <button className="button-primary" onClick={onEnter}><TextGenerateEffect>Explore the workspace</TextGenerateEffect> <ArrowRight size={16} /></button>
               <a className="journey-method-link" href="#earth-model"><TextGenerateEffect>Explore Earth</TextGenerateEffect> <ArrowDown size={14} /></a>
             </div>
-            <div className="journey-footnote"><span>01 / 03</span><i /> <TextGenerateEffect>LOCAL-FIRST IMAGE REVIEW</TextGenerateEffect></div>
           </div>
           <div className="journey-scroll-indicator"><span><TextGenerateEffect>SCROLL TO EXPLORE</TextGenerateEffect></span><i /></div>
           <div className="journey-vignette" aria-hidden="true" />
