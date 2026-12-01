@@ -3779,3 +3779,4 @@ html,body,#root { width:100%; min-width:320px; margin:0; }
   .earth-selection-toolbar button { min-height:32px; padding:0 9px; }
   .earth-imagery-tile,.earth-imagery-tile>img { min-height:190px; }
 }
+.earth-imagery-square { position:absolute; z-index:1; border:2px solid #dff1ff; box-shadow:0 0 0 1px #071421,0 0 14px #78baffaa; background:#9ed4ff12; pointer-events:none; }
