@@ -142,7 +142,7 @@ export default function App() {
           <StatusPage onBack={returnFromStatus} />
           <SiteFooter statusPage runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} onBackHome={returnHomeFromStatus} onEnter={() => setScreen('access')} />
         </>}
-        {screen === 'workspace' && <>
+        {screen === 'workspace' && <div className="workspace-content">
           {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}
           {page === 'scenes' && <SceneLibraryPage scenes={scenes} onAnalyse={chooseScene} />}
           {page === 'method' && <div className="workspace-method"><div className="workspace-page method-intro"><span className="section-kicker">METHOD & LIMITS</span><h1>Every step stays inspectable.</h1><p>Read how this prototype handles inputs, consistency cues and the boundaries of its outputs.</p></div><MethodSection health={health} /></div>}
@@ -179,9 +179,7 @@ export default function App() {
               </div>
             </div>
           </main>}
-        </>}
-
-        {screen === 'workspace' && <SiteFooter workspace runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} onNavigate={setPage} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} />}
+        </div>}
       </div>
       <PrivacyConsent />
     </div>
