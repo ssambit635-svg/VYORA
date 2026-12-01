@@ -27,6 +27,8 @@ export default function App() {
   const [theme, setTheme] = useState<SiteTheme>(() => localStorage.getItem('vyora-theme') === 'light' ? 'light' : 'dark')
   const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark')
   const [page, setPage] = useState<WorkspacePage>('overview')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [earthControl, setEarthControl] = useState<{ action: 'zoom-in' | 'zoom-out' | 'reset'; sequence: number }>({ action: 'reset', sequence: 0 })
   const [health, setHealth] = useState<Health | null>(null)
   const [scenes, setScenes] = useState<DemoScene[]>([])
   const [selectedScene, setSelectedScene] = useState<string | null>(null)
@@ -36,6 +38,12 @@ export default function App() {
   const [error, setError] = useState('')
   const resultsRef = useRef<HTMLDivElement>(null)
   const pngPrototype = health?.input_representation.startsWith('grayscale_') ?? false
+
+  function controlEarth(action: 'zoom-in' | 'zoom-out' | 'reset') {
+    setPage('overview')
+    setEarthControl((current) => ({ action, sequence: current.sequence + 1 }))
+    window.setTimeout(() => document.querySelector('.ops-earth-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+  }
 
   function openStatus() {
     if (screen !== 'status') setStatusReturnScreen(screen === 'workspace' ? 'workspace' : 'landing')
@@ -121,7 +129,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell" data-theme={theme}>
+    <div className="app-shell" data-theme={theme} data-sidebar-collapsed={sidebarCollapsed}>
       <CosmicBackground />
       <div className="app-shell-content">
         <AppHeader
@@ -129,6 +137,9 @@ export default function App() {
           access={screen === 'access' || screen === 'status'}
           animateText={screen === 'landing'}
           activePage={page}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed((current) => !current)}
+          onEarthControl={controlEarth}
           onNavigate={setPage}
           onEnter={() => setScreen('access')}
           onBack={() => screen === 'status' ? returnFromStatus() : setScreen('landing')}
@@ -143,7 +154,7 @@ export default function App() {
           <SiteFooter statusPage runnerLabel={health ? health.mode.toUpperCase() : 'API CHECKING'} theme={theme} onToggleTheme={toggleTheme} onOpenStatus={openStatus} onBackHome={returnHomeFromStatus} onEnter={() => setScreen('access')} />
         </>}
         {screen === 'workspace' && <div className="workspace-content">
-          {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} />}
+          {page === 'overview' && <OverviewPage health={health} result={result} onNavigate={setPage} earthControlCommand={earthControl} />}
           {page === 'scenes' && <SceneLibraryPage scenes={scenes} onAnalyse={chooseScene} />}
           {page === 'method' && <div className="workspace-method"><div className="workspace-page method-intro"><span className="section-kicker">METHOD & LIMITS</span><h1>Every step stays inspectable.</h1><p>Read how this prototype handles inputs, consistency cues and the boundaries of its outputs.</p></div><MethodSection health={health} /></div>}
           {page === 'analyse' && <main className="workspace-page analysis-page">

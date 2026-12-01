@@ -1,5 +1,5 @@
-import { ArrowRight, ChevronDown, LogOut, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { Activity, ArrowRight, BookOpen, ChevronDown, Images, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, RotateCcw, ScanLine, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { TextGenerateEffect } from './TextGenerateEffect'
 
 type Page = 'overview' | 'analyse' | 'scenes' | 'method'
@@ -10,30 +10,46 @@ interface Props {
   animateText?: boolean
   activePage?: Page
   onNavigate?: (page: Page) => void
+  sidebarCollapsed?: boolean
+  onToggleSidebar?: () => void
+  onEarthControl?: (action: 'zoom-in' | 'zoom-out' | 'reset') => void
   onEnter?: () => void
   onBack?: () => void
   onSignOut?: () => void
   onOpenStatus?: () => void
 }
 
-const navigation: { id: Page; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'analyse', label: 'Analyse' },
-  { id: 'scenes', label: 'Scenes' },
-  { id: 'method', label: 'Method & limits' },
+const navigation = [
+  { id: 'overview' as const, label: 'Overview', icon: <LayoutDashboard size={17} /> },
+  { id: 'analyse' as const, label: 'Analyse', icon: <ScanLine size={17} /> },
+  { id: 'scenes' as const, label: 'Scenes', icon: <Images size={17} /> },
+  { id: 'method' as const, label: 'Method & limits', icon: <BookOpen size={17} /> },
 ]
 
-export function AppHeader({ signedIn, access = false, animateText = false, activePage, onNavigate, onEnter, onBack, onSignOut, onOpenStatus }: Props) {
+export function AppHeader({ signedIn, access = false, animateText = false, activePage, sidebarCollapsed = false, onToggleSidebar, onEarthControl, onNavigate, onEnter, onBack, onSignOut, onOpenStatus }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [exploreOpen, setExploreOpen] = useState(false)
+  const [compactViewport, setCompactViewport] = useState(() => window.matchMedia('(max-width: 820px)').matches)
   const text = (value: string) => animateText ? <TextGenerateEffect>{value}</TextGenerateEffect> : value
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 820px)')
+    const syncViewport = () => setCompactViewport(media.matches)
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    media.addEventListener('change', syncViewport)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      media.removeEventListener('change', syncViewport)
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
 
   if (signedIn) {
     return <>
       <header className="app-header workspace-app-header">
         <div className="app-header-inner workspace-header-inner">
-          <button className="workspace-menu-button" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close workspace sidebar' : 'Open workspace sidebar'} aria-expanded={menuOpen}>
-            {menuOpen ? <X size={19} /> : <Menu size={19} />}
+          <button className="workspace-menu-button" type="button" onClick={() => compactViewport ? setMenuOpen(!menuOpen) : onToggleSidebar?.()} aria-label={compactViewport ? (menuOpen ? 'Close workspace sidebar' : 'Open workspace sidebar') : (sidebarCollapsed ? 'Expand workspace sidebar' : 'Collapse workspace sidebar')} aria-expanded={compactViewport ? menuOpen : !sidebarCollapsed} title={compactViewport ? (menuOpen ? 'Close navigation' : 'Open navigation') : (sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation')}>
+            {compactViewport ? (menuOpen ? <X size={19} /> : <Menu size={19} />) : (sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />)}
           </button>
           <a className="wordmark workspace-wordmark" href="#overview" onClick={(event) => { event.preventDefault(); onNavigate?.('overview'); setMenuOpen(false) }} aria-label="Vyora overview">
             <img className="nav-logo-mark" src="/assets/vyora-icon.png" alt="" />
@@ -49,16 +65,26 @@ export function AppHeader({ signedIn, access = false, animateText = false, activ
         </div>
       </header>
       <button className={`workspace-sidebar-backdrop ${menuOpen ? 'is-visible' : ''}`} type="button" aria-label="Close workspace sidebar" onClick={() => setMenuOpen(false)} />
-      <aside className={`workspace-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Workspace navigation">
+      <aside className={`workspace-sidebar ${menuOpen ? 'is-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''}`} aria-label="Workspace navigation">
         <nav>
-          {navigation.map(({ id, label }) => <button
+          {navigation.map(({ id, label, icon }) => <button
             key={id}
             className={`workspace-sidebar-link ${activePage === id ? 'is-active' : ''}`}
             onClick={() => { onNavigate?.(id); setMenuOpen(false) }}
+            aria-label={label}
             aria-current={activePage === id ? 'page' : undefined}
-          >{text(label)}</button>)}
-          <button className="workspace-sidebar-link" onClick={() => { onOpenStatus?.(); setMenuOpen(false) }}>{text('System status')}</button>
+            title={sidebarCollapsed ? label : undefined}
+          >{icon}<span>{text(label)}</span></button>)}
+          <button className="workspace-sidebar-link" onClick={() => { onOpenStatus?.(); setMenuOpen(false) }} aria-label="System status" title={sidebarCollapsed ? 'System status' : undefined}><Activity size={17} /><span>{text('System status')}</span></button>
         </nav>
+        <div className="workspace-earth-controls" aria-label="Earth view controls">
+          <h2>Earth view</h2>
+          <div>
+            <button type="button" onClick={() => { onEarthControl?.('zoom-in'); setMenuOpen(false) }} aria-label="Zoom in Earth view" title="Zoom in Earth view"><ZoomIn size={17} /><span>Zoom in</span></button>
+            <button type="button" onClick={() => { onEarthControl?.('zoom-out'); setMenuOpen(false) }} aria-label="Zoom out Earth view" title="Zoom out Earth view"><ZoomOut size={17} /><span>Zoom out</span></button>
+            <button type="button" onClick={() => { onEarthControl?.('reset'); setMenuOpen(false) }} aria-label="Reset Earth view" title="Reset Earth view"><RotateCcw size={16} /><span>Reset view</span></button>
+          </div>
+        </div>
       </aside>
     </>
   }
