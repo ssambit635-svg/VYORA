@@ -34,8 +34,17 @@ function GibsPreview({ point, area }: { point: EarthPoint; area: EarthArea | nul
   const [failed, setFailed] = useState(false)
   const date = dates[Math.min(dateIndex, dates.length - 1)]
   const imageUrl = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${GIBS_LAYER}/default/${date}/GoogleMapsCompatible_Level9/${tile.zoom}/${tile.y}/${tile.x}.jpg`
+  const tileCount = 2 ** tile.zoom
+  const tilePosition = (lat: number, lon: number) => ({
+    x: ((lon + 180) / 360) * tileCount - tile.x,
+    y: (1 - Math.asinh(Math.tan(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180)) / Math.PI) / 2 * tileCount - tile.y,
+  })
+  const northwest = area ? tilePosition(area.north, area.west) : null
+  const southeast = area ? tilePosition(area.south, area.east) : null
+  const squareStyle = northwest && southeast ? { left: `${northwest.x * 100}%`, top: `${northwest.y * 100}%`, width: `${(southeast.x - northwest.x) * 100}%`, height: `${(southeast.y - northwest.y) * 100}%` } : undefined
   return <div className="earth-imagery-tile">
     {!failed ? <img src={imageUrl} alt={`NASA VIIRS true-color satellite imagery around ${formatCoordinate(point.lat, 'N', 'S')}, ${formatCoordinate(point.lon, 'E', 'W')} dated ${date}`} onLoad={() => setFailed(false)} onError={() => { if (dateIndex < dates.length - 1) setDateIndex((index) => index + 1); else setFailed(true) }} /> : <div className="earth-imagery-fallback"><Info size={17} /><span>NASA imagery tile is unavailable for this spot right now. Try another location or check the connection.</span></div>}
+    {!failed && area && squareStyle && <div className="earth-imagery-square" style={squareStyle} aria-label="Selected area bounds on the imagery tile" />}
     {!failed && <span className="earth-tile-date"><CalendarDays size={12} /> {date} UTC</span>}
     <div className="earth-tile-caption"><span>NASA GIBS · VIIRS TRUE COLOR</span><span>Zoom {tile.zoom}</span></div>
   </div>
