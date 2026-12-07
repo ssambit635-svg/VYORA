@@ -155,7 +155,7 @@ def test_sen12ms_stacked_s1_and_multispectral_s2_bands(tmp_path: Path):
     assert target[8, 8] == pytest.approx([0.4, 0.3, 0.2], abs=1e-6)
 
 
-def test_sen12ms_stacked_s1_and_multispectral_s2_bands(tmp_path: Path):
+def test_sen12ms_format_stacked_s1_and_multispectral_s2_bands(tmp_path: Path):
     transform = from_origin(500000, 2200000, 10, 10)
     common = {"driver": "GTiff", "width": 16, "height": 12, "dtype": "int16",
               "crs": "EPSG:32645", "transform": transform}

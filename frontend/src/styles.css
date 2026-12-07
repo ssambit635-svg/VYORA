@@ -3780,3 +3780,12 @@ html,body,#root { width:100%; min-width:320px; margin:0; }
   .earth-imagery-tile,.earth-imagery-tile>img { min-height:190px; }
 }
 .earth-imagery-square { position:absolute; z-index:1; border:2px solid #dff1ff; box-shadow:0 0 0 1px #071421,0 0 14px #78baffaa; background:#9ed4ff12; pointer-events:none; }
+/* NASA GIBS map tiles render as a stitched neighborhood so selection stays visible across tile seams. */
+.earth-imagery-tile { aspect-ratio:1; min-height:0; }
+.earth-imagery-mosaic { position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); overflow:hidden; }
+.earth-imagery-mosaic img { display:block; width:100%; height:100%; min-height:0; max-height:none; object-fit:cover; }
+.earth-imagery-square { position:absolute; z-index:2; border:2px solid #dff1ff; box-shadow:0 0 0 1px #071421,0 0 14px #78baffaa; background:#9ed4ff12; pointer-events:none; }
+.earth-imagery-marker { position:absolute; z-index:3; width:8px; height:8px; border:1px solid #071421; border-radius:50%; background:#eff8ff; box-shadow:0 0 0 4px #78baff75,0 0 12px #78baff; transform:translate(-50%,-50%); pointer-events:none; }
+.earth-tile-date { z-index:4; }
+.earth-tile-caption { z-index:4; }
+.earth-imagery-fallback { position:absolute; inset:0; min-height:0; }
