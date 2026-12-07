@@ -12,6 +12,13 @@ from PIL import Image
 from app.core.preprocess import decode_grayscale, preprocess_sar
 
 
+def _single_band_geotiff() -> bytes:
+    with MemoryFile() as mem:
+        with mem.open(driver="GTiff", width=8, height=8, count=1, dtype="uint8") as dataset:
+            dataset.write(np.ones((8, 8), dtype=np.uint8), 1)
+        return mem.read()
+
+
 def test_health_reports_honest_mode(client):
     response = client.get("/api/health")
     assert response.status_code == 200
@@ -170,6 +177,20 @@ def test_upload_validation(client):
         files={"file": ("fake.png", b"\x89PNG\r\n\x1a\ncorrupted", "image/png")},
     )
     assert corrupt.status_code == 400
+
+    invalid_tiff = client.post(
+        "/api/infer",
+        files={"file": ("fake.tif", b"not a TIFF file", "image/tiff")},
+    )
+    assert invalid_tiff.status_code == 400
+    assert "TIFF signature" in invalid_tiff.json()["detail"]
+
+    single_band = client.post(
+        "/api/infer",
+        files={"file": ("one-band.tif", _single_band_geotiff(), "image/tiff")},
+    )
+    assert single_band.status_code == 400
+    assert "two bands" in single_band.json()["detail"]
 
     huge = client.post(
         "/api/infer",

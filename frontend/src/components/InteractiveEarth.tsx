@@ -1,14 +1,13 @@
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import type { EarthArea, EarthPoint } from '../earthImagery'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
 const INITIAL_YAW = -0.28
 const INITIAL_PITCH = -0.08
-export type EarthPoint = { lat: number; lon: number }
-export type EarthArea = { north: number; south: number; east: number; west: number; center: EarthPoint }
 interface Props {
   scrollStageRef: RefObject<HTMLElement>
   enableScrollZoom?: boolean

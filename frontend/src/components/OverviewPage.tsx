@@ -1,6 +1,7 @@
 import { ArrowRight, Activity, CalendarDays, Clock3, Gauge, Info, MapPin, Orbit, Radar, ShieldAlert, Signal, Square, X } from 'lucide-react'
-import { lazy, Suspense, useRef, useState } from 'react'
-import type { EarthArea, EarthPoint } from './InteractiveEarth'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { gibsAreaOverlay, gibsTile, gibsTilePosition, gibsTileUrl, GIBS_TILE_GRID_SIZE } from '../earthImagery'
+import type { EarthArea, EarthPoint } from '../earthImagery'
 import type { Health, InferenceResult } from '../types'
 
 const InteractiveEarth = lazy(() => import('./InteractiveEarth').then((module) => ({ default: module.InteractiveEarth })))
@@ -14,16 +15,6 @@ interface Props {
 
 type DonutSlice = { value: number; label: string; tone: 'dark' | 'mid' | 'light' }
 
-const GIBS_LAYER = 'VIIRS_SNPP_CorrectedReflectance_TrueColor'
-function gibsTile(point: EarthPoint, area?: EarthArea | null) {
-  const span = area ? Math.max(area.north - area.south, area.east - area.west) : 4
-  const zoom = Math.min(8, Math.max(3, Math.floor(Math.log2(180 / Math.max(.15, span))) - 1))
-  const size = 2 ** zoom
-  const x = Math.min(size - 1, Math.max(0, Math.floor(((point.lon + 180) / 360) * size)))
-  const latitude = Math.max(-85.0511, Math.min(85.0511, point.lat)) * Math.PI / 180
-  const y = Math.min(size - 1, Math.max(0, Math.floor((1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2 * size)))
-  return { zoom, x, y }
-}
 function daysAgoIso(days: number) { return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) }
 function formatCoordinate(value: number, positive: string, negative: string) { return `${Math.abs(value).toFixed(4)}° ${value >= 0 ? positive : negative}` }
 
@@ -32,19 +23,29 @@ function GibsPreview({ point, area }: { point: EarthPoint; area: EarthArea | nul
   const dates = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14].map(daysAgoIso)
   const [dateIndex, setDateIndex] = useState(0)
   const [failed, setFailed] = useState(false)
+  const retrying = useRef(false)
   const date = dates[Math.min(dateIndex, dates.length - 1)]
-  const imageUrl = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${GIBS_LAYER}/default/${date}/GoogleMapsCompatible_Level9/${tile.zoom}/${tile.y}/${tile.x}.jpg`
-  const tileCount = 2 ** tile.zoom
-  const tilePosition = (lat: number, lon: number) => ({
-    x: ((lon + 180) / 360) * tileCount - tile.x,
-    y: (1 - Math.asinh(Math.tan(Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180)) / Math.PI) / 2 * tileCount - tile.y,
-  })
-  const northwest = area ? tilePosition(area.north, area.west) : null
-  const southeast = area ? tilePosition(area.south, area.east) : null
-  const squareStyle = northwest && southeast ? { left: `${northwest.x * 100}%`, top: `${northwest.y * 100}%`, width: `${(southeast.x - northwest.x) * 100}%`, height: `${(southeast.y - northwest.y) * 100}%` } : undefined
-  return <div className="earth-imagery-tile">
-    {!failed ? <img src={imageUrl} alt={`NASA VIIRS true-color satellite imagery around ${formatCoordinate(point.lat, 'N', 'S')}, ${formatCoordinate(point.lon, 'E', 'W')} dated ${date}`} onLoad={() => setFailed(false)} onError={() => { if (dateIndex < dates.length - 1) setDateIndex((index) => index + 1); else setFailed(true) }} /> : <div className="earth-imagery-fallback"><Info size={17} /><span>NASA imagery tile is unavailable for this spot right now. Try another location or check the connection.</span></div>}
-    {!failed && area && squareStyle && <div className="earth-imagery-square" style={squareStyle} aria-label="Selected area bounds on the imagery tile" />}
+  useEffect(() => { retrying.current = false }, [dateIndex])
+  const pointPosition = gibsTilePosition(point, tile)
+  const bounds = area ? gibsAreaOverlay(area, tile) : null
+  const displayPercent = (value: number) => `${Math.max(0, Math.min(1, value)) * 100}%`
+  const retry = () => {
+    if (retrying.current) return
+    retrying.current = true
+    if (dateIndex < dates.length - 1) setDateIndex((index) => index + 1)
+    else setFailed(true)
+  }
+  return <div className="earth-imagery-tile" role="img" aria-label={`NASA VIIRS true-color imagery mosaic around ${formatCoordinate(point.lat, 'N', 'S')}, ${formatCoordinate(point.lon, 'E', 'W')} dated ${date}`}>
+    {!failed ? <div className="earth-imagery-mosaic">
+      {Array.from({ length: GIBS_TILE_GRID_SIZE * GIBS_TILE_GRID_SIZE }, (_, index) => {
+        const row = Math.floor(index / GIBS_TILE_GRID_SIZE)
+        const column = index % GIBS_TILE_GRID_SIZE
+        const tilePosition = { ...tile, x: tile.x + column - 1, y: tile.y + row - 1 }
+        return <img key={`${row}-${column}`} src={gibsTileUrl(tilePosition, date)} alt="" onError={retry} />
+      })}
+    </div> : <div className="earth-imagery-fallback"><Info size={17} /><span>NASA imagery tiles are unavailable for this spot right now. Try another location or check the connection.</span></div>}
+    {!failed && bounds && <div className="earth-imagery-square" style={{ left: displayPercent(bounds.left), top: displayPercent(bounds.top), width: displayPercent(bounds.width), height: displayPercent(bounds.height) }} aria-label="Selected area bounds on the imagery tile" />}
+    {!failed && <span className="earth-imagery-marker" style={{ left: displayPercent(pointPosition.x), top: displayPercent(pointPosition.y) }} aria-hidden="true" />}
     {!failed && <span className="earth-tile-date"><CalendarDays size={12} /> {date} UTC</span>}
     <div className="earth-tile-caption"><span>NASA GIBS · VIIRS TRUE COLOR</span><span>Zoom {tile.zoom}</span></div>
   </div>
